@@ -1,5 +1,18 @@
+import { SearchOutlined, UserOutlined } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import { Card, Input, Space, Tag, Typography } from 'antd';
+import {
+  Avatar,
+  Badge,
+  Card,
+  Divider,
+  Empty,
+  Input,
+  List,
+  Space,
+  Tag,
+  Typography,
+  theme,
+} from 'antd';
 import React, { useMemo, useState } from 'react';
 
 const { Title, Text } = Typography;
@@ -129,6 +142,7 @@ const statusColorMap: Record<Conversation['status'], string> = {
 };
 
 const MessagesPage: React.FC = () => {
+  const { token } = theme.useToken();
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
   const [conversations, setConversations] =
@@ -198,83 +212,142 @@ const MessagesPage: React.FC = () => {
   return (
     <PageContainer
       title="Messages"
-      subTitle="Messaging demo page"
+      subTitle="Preview of student, tutor, and admin messaging"
     >
-      <Card>
-        <Title level={4}>Messages Demo State</Title>
-
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <div>
-            <Text strong>Search term:</Text>
-            <Input
-              style={{ marginTop: 8 }}
-              placeholder="Search conversations"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <Text strong>Selected conversation:</Text>
-            <div style={{ marginTop: 8 }}>
-              {selectedConversation ? selectedConversation.name : 'None selected'}
+      <Card style={{ borderRadius: 12 }} bodyStyle={{ padding: 0 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '340px 1fr',
+            minHeight: 650,
+          }}
+        >
+          <div
+            style={{
+              borderRight: `1px solid ${token.colorBorderSecondary}`,
+              background: token.colorBgContainer,
+            }}
+          >
+            <div style={{ padding: 16 }}>
+              <Input
+                allowClear
+                size="large"
+                placeholder="Search conversations"
+                prefix={<SearchOutlined />}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
-          </div>
 
-          <div>
-            <Text strong>Conversation count:</Text>
-            <div style={{ marginTop: 8 }}>{filteredConversations.length}</div>
-          </div>
+            <Divider style={{ margin: 0 }} />
 
-          <div>
-            <Text strong>Selected role and status:</Text>
-            <div style={{ marginTop: 8 }}>
-              {selectedConversation ? (
-                <Space wrap>
-                  <Tag color="blue">{selectedConversation.role}</Tag>
-                  {selectedConversation.course ? (
-                    <Tag>{selectedConversation.course}</Tag>
-                  ) : null}
-                  <Tag color={statusColorMap[selectedConversation.status]}>
-                    {selectedConversation.status}
-                  </Tag>
-                </Space>
-              ) : (
-                'No active conversation'
-              )}
-            </div>
-          </div>
-
-          <div>
-            <Text strong>Quick actions for state testing:</Text>
-            <div style={{ marginTop: 8 }}>
+            <div style={{ padding: 12 }}>
               <Space wrap>
-                {conversations.map((conversation) => (
-                  <Tag
-                    key={conversation.id}
-                    color={conversation.id === selectedId ? 'blue' : 'default'}
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => handleSelectConversation(conversation.id)}
-                  >
-                    {conversation.name}
-                  </Tag>
-                ))}
+                <Tag color="blue">All Messages</Tag>
+                <Tag>Students</Tag>
+                <Tag>Tutors</Tag>
+                <Tag>Admin</Tag>
               </Space>
             </div>
-          </div>
 
-          <div>
-            <Text strong>Draft message test:</Text>
-            <Input
-              style={{ marginTop: 8 }}
-              placeholder="Type a draft message"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onPressEnter={handleSend}
+            <List
+              itemLayout="horizontal"
+              dataSource={filteredConversations}
+              locale={{ emptyText: <Empty description="No conversations found" /> }}
+              renderItem={(item) => {
+                const selected = item.id === selectedConversation?.id;
+
+                return (
+                  <List.Item
+                    onClick={() => handleSelectConversation(item.id)}
+                    style={{
+                      cursor: 'pointer',
+                      padding: '14px 16px',
+                      background: selected
+                        ? token.controlItemBgActive
+                        : 'transparent',
+                      borderLeft: selected
+                        ? `3px solid ${token.colorPrimary}`
+                        : '3px solid transparent',
+                    }}
+                  >
+                    <List.Item.Meta
+                      avatar={
+                        <Badge dot={item.status === 'Online'}>
+                          <Avatar icon={<UserOutlined />} />
+                        </Badge>
+                      }
+                      title={
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 12,
+                          }}
+                        >
+                          <Text strong>{item.name}</Text>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {item.lastTime}
+                          </Text>
+                        </div>
+                      }
+                      description={
+                        <div>
+                          <Space size={6} wrap style={{ marginBottom: 6 }}>
+                            <Tag color="blue">{item.role}</Tag>
+                            {item.course ? <Tag>{item.course}</Tag> : null}
+                            <Tag color={statusColorMap[item.status]}>
+                              {item.status}
+                            </Tag>
+                          </Space>
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: 12,
+                            }}
+                          >
+                            <Text
+                              type="secondary"
+                              ellipsis
+                              style={{ maxWidth: 180 }}
+                            >
+                              {item.lastMessage}
+                            </Text>
+                            {item.unread > 0 ? <Badge count={item.unread} /> : null}
+                          </div>
+                        </div>
+                      }
+                    />
+                  </List.Item>
+                );
+              }}
             />
           </div>
 
-        </Space>
+          <div
+            style={{
+              padding: 32,
+              background: '#fafafa',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {selectedConversation ? (
+              <div style={{ textAlign: 'center' }}>
+                <Title level={4} style={{ marginBottom: 8 }}>
+                  {selectedConversation.name}
+                </Title>
+              </div>
+            ) : (
+              <Empty description="Select a conversation to continue" />
+            )}
+          </div>
+        </div>
       </Card>
     </PageContainer>
   );
