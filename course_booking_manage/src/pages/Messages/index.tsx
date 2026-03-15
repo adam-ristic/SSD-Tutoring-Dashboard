@@ -1,12 +1,16 @@
 import {
   CheckCircleTwoTone,
+  ClockCircleOutlined,
+  PaperClipOutlined,
   SearchOutlined,
+  SendOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import {
   Avatar,
   Badge,
+  Button,
   Card,
   Divider,
   Empty,
@@ -20,6 +24,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const { Title, Text } = Typography;
+const { TextArea } = Input;
 
 type MessageItem = {
   id: number;
@@ -67,7 +72,8 @@ const initialConversations: Conversation[] = [
       {
         id: 3,
         sender: 'other',
-        text: 'Could you explain the lab instructions? I`m not sure what needs to be submitted.',
+        text:
+          'Could you explain the lab instructions? I`m not sure what needs to be submitted.',
         time: '9:16 AM',
       },
     ],
@@ -79,7 +85,8 @@ const initialConversations: Conversation[] = [
     course: 'MATH 1AA3',
     status: 'Awaiting Reply',
     unread: 0,
-    lastMessage: 'I uploaded the review sheet and session notes for the student.',
+    lastMessage:
+      'I uploaded the review sheet and session notes for the student.',
     lastTime: '18 min ago',
     messages: [
       {
@@ -418,6 +425,45 @@ const MessagesPage: React.FC = () => {
                       </div>
                     );
                   })}
+                </div>
+
+                <div
+                  style={{
+                    padding: 16,
+                    borderTop: `1px solid ${token.colorBorderSecondary}`,
+                    background: token.colorBgContainer,
+                  }}
+                >
+                  <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                    <Space wrap>
+                      <Button icon={<PaperClipOutlined />}>Attach PDF</Button>
+                      <Tag icon={<ClockCircleOutlined />}>
+                        Demo only — no messages are being sent
+                      </Tag>
+                    </Space>
+
+                    <TextArea
+                      rows={4}
+                      placeholder="Type a message to preview the messaging experience..."
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                    />
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                      }}
+                    >
+                      <Button
+                        type="primary"
+                        icon={<SendOutlined />}
+                        onClick={handleSend}
+                      >
+                        Send Message
+                      </Button>
+                    </div>
+                  </Space>
                 </div>
               </>
             ) : (
