@@ -192,9 +192,7 @@ const MessagesPage: React.FC = () => {
   }, [search, conversations, activeFilter]);
 
   useEffect(() => {
-    if (!filteredConversations.length) {
-      return;
-    }
+    if (!filteredConversations.length) return;
 
     const selectedStillVisible = filteredConversations.some(
       (conversation) => conversation.id === selectedId,
@@ -216,9 +214,7 @@ const MessagesPage: React.FC = () => {
 
     setConversations((prev) =>
       prev.map((conversation) =>
-        conversation.id === id
-          ? { ...conversation, unread: 0 }
-          : conversation,
+        conversation.id === id ? { ...conversation, unread: 0 } : conversation,
       ),
     );
   };
@@ -239,15 +235,11 @@ const MessagesPage: React.FC = () => {
 
   const handleRemoveFile = () => {
     setSelectedFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleSend = () => {
-    if ((!draft.trim() && !selectedFile) || !selectedConversation) {
-      return;
-    }
+    if ((!draft.trim() && !selectedFile) || !selectedConversation) return;
 
     const messageText = draft.trim();
 
@@ -283,44 +275,71 @@ const MessagesPage: React.FC = () => {
       title="Messages"
       subTitle="Preview of student, tutor, and admin messaging"
     >
-      <Card style={{ borderRadius: 12 }} bodyStyle={{ padding: 0 }}>
+      <Card
+        style={{
+          borderRadius: 24,
+          overflow: 'hidden',
+          boxShadow: token.boxShadowSecondary,
+        }}
+        bodyStyle={{ padding: 0 }}
+      >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '340px 1fr',
-            minHeight: 650,
+            gridTemplateColumns: '360px 1fr',
+            minHeight: 700,
+            background:
+              'linear-gradient(180deg, rgba(248,250,252,1) 0%, rgba(244,247,251,1) 100%)',
           }}
         >
           <div
             style={{
               borderRight: `1px solid ${token.colorBorderSecondary}`,
-              background: token.colorBgContainer,
+              background: 'rgba(255,255,255,0.92)',
+              backdropFilter: 'blur(8px)',
             }}
           >
-            <div style={{ padding: 16 }}>
+            <div style={{ padding: 20 }}>
+              <Title level={4} style={{ margin: 0, marginBottom: 6 }}>
+                Chats
+              </Title>
+              <Text type="secondary">
+                Messages, tutoring updates, and support threads
+              </Text>
+
               <Input
                 allowClear
                 size="large"
-                placeholder="Search conversations"
+                placeholder="Search messages"
                 prefix={<SearchOutlined />}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                style={{
+                  marginTop: 16,
+                  borderRadius: 14,
+                }}
               />
             </div>
 
             <Divider style={{ margin: 0 }} />
 
-            <div style={{ padding: 12 }}>
+            <div style={{ padding: '14px 16px 10px' }}>
               <Space wrap>
                 {filterOptions.map((filter) => {
-                  const label = filter === 'All' ? 'All Messages' : `${filter}s`;
+                  const label = filter === 'All' ? 'All' : `${filter}s`;
                   const isActive = activeFilter === filter;
 
                   return (
                     <Tag
                       key={filter}
                       color={isActive ? 'blue' : 'default'}
-                      style={{ cursor: 'pointer', userSelect: 'none' }}
+                      style={{
+                        cursor: 'pointer',
+                        userSelect: 'none',
+                        padding: '6px 12px',
+                        borderRadius: 999,
+                        fontSize: 13,
+                      }}
                       onClick={() => handleFilterChange(filter)}
                     >
                       {label}
@@ -334,6 +353,7 @@ const MessagesPage: React.FC = () => {
               itemLayout="horizontal"
               dataSource={filteredConversations}
               locale={{ emptyText: <Empty description="No conversations found" /> }}
+              style={{ padding: 8 }}
               renderItem={(item) => {
                 const selected = item.id === selectedConversation?.id;
 
@@ -342,19 +362,30 @@ const MessagesPage: React.FC = () => {
                     onClick={() => handleSelectConversation(item.id)}
                     style={{
                       cursor: 'pointer',
-                      padding: '14px 16px',
+                      marginBottom: 8,
+                      padding: '14px 14px',
+                      borderRadius: 18,
                       background: selected
-                        ? token.controlItemBgActive
+                        ? 'linear-gradient(180deg, rgba(230,244,255,1) 0%, rgba(240,247,255,1) 100%)'
                         : 'transparent',
-                      borderLeft: selected
-                        ? `3px solid ${token.colorPrimary}`
-                        : '3px solid transparent',
+                      border: selected
+                        ? `1px solid ${token.colorPrimaryBorder}`
+                        : '1px solid transparent',
                     }}
                   >
                     <List.Item.Meta
                       avatar={
                         <Badge dot={item.status === 'Online'}>
-                          <Avatar icon={<UserOutlined />} />
+                          <Avatar
+                            size={48}
+                            icon={<UserOutlined />}
+                            style={{
+                              backgroundColor: selected
+                                ? token.colorPrimary
+                                : token.colorFillSecondary,
+                              color: selected ? '#fff' : token.colorText,
+                            }}
+                          />
                         </Badge>
                       }
                       title={
@@ -364,9 +395,12 @@ const MessagesPage: React.FC = () => {
                             justifyContent: 'space-between',
                             alignItems: 'center',
                             gap: 12,
+                            marginBottom: 4,
                           }}
                         >
-                          <Text strong>{item.name}</Text>
+                          <Text strong style={{ fontSize: 14 }}>
+                            {item.name}
+                          </Text>
                           <Text type="secondary" style={{ fontSize: 12 }}>
                             {item.lastTime}
                           </Text>
@@ -374,12 +408,13 @@ const MessagesPage: React.FC = () => {
                       }
                       description={
                         <div>
-                          <Space size={6} wrap style={{ marginBottom: 6 }}>
-                            <Tag color="blue">{item.role}</Tag>
-                            {item.course ? <Tag>{item.course}</Tag> : null}
-                            <Tag color={statusColorMap[item.status]}>
-                              {item.status}
+                          <Space size={6} wrap style={{ marginBottom: 8 }}>
+                            <Tag color="blue" style={{ borderRadius: 999 }}>
+                              {item.role}
                             </Tag>
+                            {item.course ? (
+                              <Tag style={{ borderRadius: 999 }}>{item.course}</Tag>
+                            ) : null}
                           </Space>
 
                           <div
@@ -393,11 +428,23 @@ const MessagesPage: React.FC = () => {
                             <Text
                               type="secondary"
                               ellipsis
-                              style={{ maxWidth: 180 }}
+                              style={{ maxWidth: 180, fontSize: 13 }}
                             >
                               {item.lastMessage}
                             </Text>
-                            {item.unread > 0 ? <Badge count={item.unread} /> : null}
+                            {item.unread > 0 ? (
+                              <Badge count={item.unread} />
+                            ) : item.status === 'Online' ? (
+                              <span
+                                style={{
+                                  width: 10,
+                                  height: 10,
+                                  borderRadius: '50%',
+                                  background: '#52c41a',
+                                  display: 'inline-block',
+                                }}
+                              />
+                            ) : null}
                           </div>
                         </div>
                       }
@@ -412,40 +459,70 @@ const MessagesPage: React.FC = () => {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              background: '#fafafa',
+              background:
+                'radial-gradient(circle at top, rgba(255,255,255,1) 0%, rgba(246,248,252,1) 100%)',
             }}
           >
             {selectedConversation ? (
               <>
                 <div
                   style={{
-                    padding: 20,
+                    padding: '18px 24px',
                     borderBottom: `1px solid ${token.colorBorderSecondary}`,
-                    background: token.colorBgContainer,
+                    background: 'rgba(255,255,255,0.86)',
+                    backdropFilter: 'blur(8px)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 16,
                   }}
                 >
-                  <Title level={4} style={{ margin: 0 }}>
-                    {selectedConversation.name}
-                  </Title>
-                  <Space wrap style={{ marginTop: 6 }}>
-                    <Tag color="blue">{selectedConversation.role}</Tag>
-                    {selectedConversation.course ? (
-                      <Tag>{selectedConversation.course}</Tag>
-                    ) : null}
-                    <Tag color={statusColorMap[selectedConversation.status]}>
-                      {selectedConversation.status}
-                    </Tag>
-                  </Space>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <Badge dot={selectedConversation.status === 'Online'}>
+                      <Avatar
+                        size={52}
+                        icon={<UserOutlined />}
+                        style={{
+                          backgroundColor: token.colorPrimary,
+                          color: '#fff',
+                        }}
+                      />
+                    </Badge>
+                    <div>
+                      <Title level={4} style={{ margin: 0 }}>
+                        {selectedConversation.name}
+                      </Title>
+                      <Space wrap size={8} style={{ marginTop: 4 }}>
+                        <Text type="secondary">{selectedConversation.role}</Text>
+                        {selectedConversation.course ? (
+                          <Text type="secondary">• {selectedConversation.course}</Text>
+                        ) : null}
+                        <Text type="secondary">
+                          •{' '}
+                          {selectedConversation.status === 'Online'
+                            ? 'Active now'
+                            : selectedConversation.status}
+                        </Text>
+                      </Space>
+                    </div>
+                  </div>
+
+                  <Tag
+                    color={statusColorMap[selectedConversation.status]}
+                    style={{ borderRadius: 999, padding: '4px 12px' }}
+                  >
+                    {selectedConversation.status}
+                  </Tag>
                 </div>
 
                 <div
                   style={{
                     flex: 1,
-                    padding: 24,
+                    padding: 28,
                     overflowY: 'auto',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 16,
+                    gap: 18,
                   }}
                 >
                   {selectedConversation.messages.map((message) => {
@@ -461,18 +538,23 @@ const MessagesPage: React.FC = () => {
                       >
                         <div
                           style={{
-                            maxWidth: '70%',
-                            padding: '12px 14px',
-                            borderRadius: 12,
+                            maxWidth: '68%',
+                            padding: '14px 16px',
+                            borderRadius: isMine
+                              ? '22px 22px 8px 22px'
+                              : '22px 22px 22px 8px',
                             background: isMine
-                              ? token.colorPrimary
-                              : token.colorBgContainer,
+                              ? `linear-gradient(180deg, ${token.colorPrimary} 0%, ${token.colorPrimaryActive} 100%)`
+                              : '#ffffff',
                             color: isMine ? '#fff' : token.colorText,
-                            boxShadow: token.boxShadowSecondary,
+                            boxShadow: token.boxShadowTertiary,
+                            border: isMine
+                              ? 'none'
+                              : `1px solid ${token.colorBorderSecondary}`,
                           }}
                         >
                           {message.text ? (
-                            <div style={{ whiteSpace: 'pre-wrap' }}>
+                            <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>
                               {message.text}
                             </div>
                           ) : null}
@@ -482,7 +564,7 @@ const MessagesPage: React.FC = () => {
                               style={{
                                 marginTop: message.text ? 12 : 0,
                                 padding: '10px 12px',
-                                borderRadius: 10,
+                                borderRadius: 14,
                                 background: isMine
                                   ? 'rgba(255,255,255,0.16)'
                                   : token.colorFillAlter,
@@ -507,12 +589,7 @@ const MessagesPage: React.FC = () => {
                                 >
                                   {message.attachmentName}
                                 </div>
-                                <div
-                                  style={{
-                                    fontSize: 12,
-                                    opacity: 0.8,
-                                  }}
-                                >
+                                <div style={{ fontSize: 12, opacity: 0.8 }}>
                                   PDF attachment
                                 </div>
                               </div>
@@ -523,7 +600,7 @@ const MessagesPage: React.FC = () => {
                             style={{
                               marginTop: 8,
                               fontSize: 12,
-                              opacity: 0.8,
+                              opacity: 0.82,
                               display: 'flex',
                               justifyContent: 'flex-end',
                               alignItems: 'center',
@@ -543,9 +620,10 @@ const MessagesPage: React.FC = () => {
 
                 <div
                   style={{
-                    padding: 16,
+                    padding: 18,
                     borderTop: `1px solid ${token.colorBorderSecondary}`,
-                    background: token.colorBgContainer,
+                    background: 'rgba(255,255,255,0.92)',
+                    backdropFilter: 'blur(8px)',
                   }}
                 >
                   <input
@@ -556,64 +634,97 @@ const MessagesPage: React.FC = () => {
                     onChange={handleFileChange}
                   />
 
-                  <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-                    <Space wrap>
-                      <Button icon={<PaperClipOutlined />} onClick={handleAttachClick}>
-                        Attach PDF
-                      </Button>
-                      <Tag icon={<ClockCircleOutlined />}>
-                        Demo only — no files are being uploaded
-                      </Tag>
-                    </Space>
-
-                    {selectedFile ? (
+                  <div
+                    style={{
+                      border: `1px solid ${token.colorBorderSecondary}`,
+                      borderRadius: 22,
+                      padding: 14,
+                      background: '#fff',
+                      boxShadow: token.boxShadowTertiary,
+                    }}
+                  >
+                    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                       <div
                         style={{
-                          padding: 12,
-                          border: `1px solid ${token.colorBorderSecondary}`,
-                          borderRadius: 8,
-                          background: token.colorBgLayout,
                           display: 'flex',
                           justifyContent: 'space-between',
-                          alignItems: 'center',
                           gap: 12,
+                          flexWrap: 'wrap',
                         }}
                       >
-                        <Text>
-                          Selected file: <Text strong>{selectedFile.name}</Text>
-                        </Text>
-                        <Button
-                          size="small"
-                          icon={<CloseOutlined />}
-                          onClick={handleRemoveFile}
+                        <Space wrap>
+                          <Button
+                            shape="round"
+                            icon={<PaperClipOutlined />}
+                            onClick={handleAttachClick}
+                          >
+                            Attach PDF
+                          </Button>
+                          <Tag icon={<ClockCircleOutlined />} style={{ borderRadius: 999 }}>
+                            Demo only
+                          </Tag>
+                        </Space>
+                      </div>
+
+                      {selectedFile ? (
+                        <div
+                          style={{
+                            padding: 12,
+                            border: `1px solid ${token.colorBorderSecondary}`,
+                            borderRadius: 14,
+                            background: token.colorBgLayout,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 12,
+                          }}
                         >
-                          Remove
+                          <Space>
+                            <FilePdfOutlined style={{ color: token.colorError }} />
+                            <Text>
+                              Selected file: <Text strong>{selectedFile.name}</Text>
+                            </Text>
+                          </Space>
+                          <Button
+                            size="small"
+                            shape="round"
+                            icon={<CloseOutlined />}
+                            onClick={handleRemoveFile}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      ) : null}
+
+                      <TextArea
+                        rows={3}
+                        placeholder="Write a message..."
+                        value={draft}
+                        onChange={(e) => setDraft(e.target.value)}
+                        style={{
+                          borderRadius: 16,
+                          resize: 'none',
+                        }}
+                      />
+
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                        }}
+                      >
+                        <Button
+                          type="primary"
+                          size="large"
+                          shape="round"
+                          icon={<SendOutlined />}
+                          onClick={handleSend}
+                        >
+                          Send
                         </Button>
                       </div>
-                    ) : null}
-
-                    <TextArea
-                      rows={4}
-                      placeholder="Type a message to preview the messaging experience..."
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                    />
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'flex-end',
-                      }}
-                    >
-                      <Button
-                        type="primary"
-                        icon={<SendOutlined />}
-                        onClick={handleSend}
-                      >
-                        Send Message
-                      </Button>
-                    </div>
-                  </Space>
+                    </Space>
+                  </div>
                 </div>
               </>
             ) : (
