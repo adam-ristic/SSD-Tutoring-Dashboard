@@ -36,10 +36,13 @@ type MessageItem = {
   attachmentName?: string;
 };
 
+type ConversationRole = 'Student' | 'Tutor' | 'Admin';
+type FilterType = 'All' | ConversationRole;
+
 type Conversation = {
   id: number;
   name: string;
-  role: 'Student' | 'Tutor' | 'Admin';
+  role: ConversationRole;
   course?: string;
   status: 'Online' | 'Offline' | 'Awaiting Reply';
   unread: number;
@@ -156,6 +159,8 @@ const statusColorMap: Record<Conversation['status'], string> = {
   'Awaiting Reply': 'orange',
 };
 
+const filterOptions: FilterType[] = ['All', 'Student', 'Tutor', 'Admin'];
+
 const MessagesPage: React.FC = () => {
   const { token } = theme.useToken();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -163,6 +168,7 @@ const MessagesPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [activeFilter, setActiveFilter] = useState<FilterType>('All');
   const [conversations, setConversations] =
     useState<Conversation[]>(initialConversations);
   const [selectedId, setSelectedId] = useState<number>(1);
@@ -170,18 +176,20 @@ const MessagesPage: React.FC = () => {
   const filteredConversations = useMemo(() => {
     const term = search.toLowerCase().trim();
 
-    if (!term) {
-      return conversations;
-    }
+    return conversations.filter((conversation) => {
+      const matchesFilter =
+        activeFilter === 'All' || conversation.role === activeFilter;
 
-    return conversations.filter(
-      (conversation) =>
+      const matchesSearch =
+        !term ||
         conversation.name.toLowerCase().includes(term) ||
         conversation.role.toLowerCase().includes(term) ||
         (conversation.course?.toLowerCase().includes(term) ?? false) ||
-        conversation.lastMessage.toLowerCase().includes(term),
-    );
-  }, [search, conversations]);
+        conversation.lastMessage.toLowerCase().includes(term);
+
+      return matchesFilter && matchesSearch;
+    });
+  }, [search, conversations, activeFilter]);
 
   const selectedConversation =
     conversations.find((conversation) => conversation.id === selectedId) ??
@@ -198,6 +206,10 @@ const MessagesPage: React.FC = () => {
           : conversation,
       ),
     );
+  };
+
+  const handleFilterChange = (filter: FilterType) => {
+    setActiveFilter(filter);
   };
 
   const handleAttachClick = () => {
@@ -284,10 +296,21 @@ const MessagesPage: React.FC = () => {
 
             <div style={{ padding: 12 }}>
               <Space wrap>
-                <Tag color="blue">All Messages</Tag>
-                <Tag>Students</Tag>
-                <Tag>Tutors</Tag>
-                <Tag>Admin</Tag>
+                {filterOptions.map((filter) => {
+                  const label = filter === 'All' ? 'All Messages' : `${filter}s`;
+                  const isActive = activeFilter === filter;
+
+                  return (
+                    <Tag
+                      key={filter}
+                      color={isActive ? 'blue' : 'default'}
+                      style={{ cursor: 'pointer', userSelect: 'none' }}
+                      onClick={() => handleFilterChange(filter)}
+                    >
+                      {label}
+                    </Tag>
+                  );
+                })}
               </Space>
             </div>
 
