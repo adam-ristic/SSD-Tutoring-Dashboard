@@ -1,4 +1,6 @@
-﻿/**
+﻿import { compact } from "lodash";
+
+/**
  * @name umi 
  * @description 
  * @param path  
@@ -27,6 +29,12 @@ export default [
     name: 'Dashboard',
     icon: 'AreaChartOutlined',
     component: './Dashboard',
+  },
+  {
+    path: '/messages',
+    name: 'Messages',
+    icon: 'CommentOutlined',
+    component: './Messages'
   },
   // {
   //   path: '/admin',
