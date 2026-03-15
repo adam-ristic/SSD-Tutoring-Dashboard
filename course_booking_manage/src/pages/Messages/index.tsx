@@ -6,6 +6,7 @@ import {
   SendOutlined,
   UserOutlined,
   CloseOutlined,
+  FilePdfOutlined,
 } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import {
@@ -32,6 +33,7 @@ type MessageItem = {
   sender: 'me' | 'other';
   text: string;
   time: string;
+  attachmentName?: string;
 };
 
 type Conversation = {
@@ -101,6 +103,7 @@ const initialConversations: Conversation[] = [
         sender: 'other',
         text: 'I uploaded the review sheet and session notes for the student.',
         time: '10:08 AM',
+        attachmentName: 'Session_Notes.pdf',
       },
     ],
   },
@@ -219,17 +222,13 @@ const MessagesPage: React.FC = () => {
     }
 
     const messageText = draft.trim();
-    const attachmentText = selectedFile
-      ? `${messageText ? '\n\n' : ''}Attachment: ${selectedFile.name}`
-      : '';
-
-    const finalText = `${messageText}${attachmentText}`.trim();
 
     const newMessage: MessageItem = {
       id: Date.now(),
       sender: 'me',
-      text: finalText,
+      text: messageText,
       time: 'Now',
+      attachmentName: selectedFile?.name,
     };
 
     setConversations((prev) =>
@@ -433,9 +432,54 @@ const MessagesPage: React.FC = () => {
                             boxShadow: token.boxShadowSecondary,
                           }}
                         >
-                          <div style={{ whiteSpace: 'pre-wrap' }}>
-                            {message.text}
-                          </div>
+                          {message.text ? (
+                            <div style={{ whiteSpace: 'pre-wrap' }}>
+                              {message.text}
+                            </div>
+                          ) : null}
+
+                          {message.attachmentName ? (
+                            <div
+                              style={{
+                                marginTop: message.text ? 12 : 0,
+                                padding: '10px 12px',
+                                borderRadius: 10,
+                                background: isMine
+                                  ? 'rgba(255,255,255,0.16)'
+                                  : token.colorFillAlter,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 10,
+                              }}
+                            >
+                              <FilePdfOutlined
+                                style={{
+                                  fontSize: 18,
+                                  color: isMine ? '#fff' : token.colorError,
+                                }}
+                              />
+                              <div style={{ minWidth: 0 }}>
+                                <div
+                                  style={{
+                                    fontSize: 13,
+                                    fontWeight: 600,
+                                    color: isMine ? '#fff' : token.colorText,
+                                  }}
+                                >
+                                  {message.attachmentName}
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: 12,
+                                    opacity: 0.8,
+                                  }}
+                                >
+                                  PDF attachment
+                                </div>
+                              </div>
+                            </div>
+                          ) : null}
+
                           <div
                             style={{
                               marginTop: 8,
