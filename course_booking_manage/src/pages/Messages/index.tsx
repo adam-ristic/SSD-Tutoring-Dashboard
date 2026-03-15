@@ -1,4 +1,8 @@
-import { SearchOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  CheckCircleTwoTone,
+  SearchOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import {
   Avatar,
@@ -330,21 +334,104 @@ const MessagesPage: React.FC = () => {
 
           <div
             style={{
-              padding: 32,
-              background: '#fafafa',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              flexDirection: 'column',
+              background: '#fafafa',
             }}
           >
             {selectedConversation ? (
-              <div style={{ textAlign: 'center' }}>
-                <Title level={4} style={{ marginBottom: 8 }}>
-                  {selectedConversation.name}
-                </Title>
-              </div>
+              <>
+                <div
+                  style={{
+                    padding: 20,
+                    borderBottom: `1px solid ${token.colorBorderSecondary}`,
+                    background: token.colorBgContainer,
+                  }}
+                >
+                  <Title level={4} style={{ margin: 0 }}>
+                    {selectedConversation.name}
+                  </Title>
+                  <Space wrap style={{ marginTop: 6 }}>
+                    <Tag color="blue">{selectedConversation.role}</Tag>
+                    {selectedConversation.course ? (
+                      <Tag>{selectedConversation.course}</Tag>
+                    ) : null}
+                    <Tag color={statusColorMap[selectedConversation.status]}>
+                      {selectedConversation.status}
+                    </Tag>
+                  </Space>
+                </div>
+
+                <div
+                  style={{
+                    flex: 1,
+                    padding: 24,
+                    overflowY: 'auto',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 16,
+                  }}
+                >
+                  {selectedConversation.messages.map((message) => {
+                    const isMine = message.sender === 'me';
+
+                    return (
+                      <div
+                        key={message.id}
+                        style={{
+                          display: 'flex',
+                          justifyContent: isMine ? 'flex-end' : 'flex-start',
+                        }}
+                      >
+                        <div
+                          style={{
+                            maxWidth: '70%',
+                            padding: '12px 14px',
+                            borderRadius: 12,
+                            background: isMine
+                              ? token.colorPrimary
+                              : token.colorBgContainer,
+                            color: isMine ? '#fff' : token.colorText,
+                            boxShadow: token.boxShadowSecondary,
+                          }}
+                        >
+                          <div style={{ whiteSpace: 'pre-wrap' }}>
+                            {message.text}
+                          </div>
+                          <div
+                            style={{
+                              marginTop: 8,
+                              fontSize: 12,
+                              opacity: 0.8,
+                              display: 'flex',
+                              justifyContent: 'flex-end',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
+                            <span>{message.time}</span>
+                            {isMine ? (
+                              <CheckCircleTwoTone twoToneColor="#ffffff" />
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             ) : (
-              <Empty description="Select a conversation to continue" />
+              <div
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: token.colorBgContainer,
+                }}
+              >
+                <Empty description="Select a conversation to preview messages" />
+              </div>
             )}
           </div>
         </div>
