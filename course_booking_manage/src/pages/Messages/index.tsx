@@ -5,6 +5,7 @@ import {
   SearchOutlined,
   SendOutlined,
   UserOutlined,
+  CloseOutlined,
 } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
 import {
@@ -21,7 +22,7 @@ import {
   Typography,
   theme,
 } from 'antd';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -154,8 +155,11 @@ const statusColorMap: Record<Conversation['status'], string> = {
 
 const MessagesPage: React.FC = () => {
   const { token } = theme.useToken();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [conversations, setConversations] =
     useState<Conversation[]>(initialConversations);
   const [selectedId, setSelectedId] = useState<number>(1);
@@ -182,6 +186,7 @@ const MessagesPage: React.FC = () => {
 
   const handleSelectConversation = (id: number) => {
     setSelectedId(id);
+    setSelectedFile(null);
 
     setConversations((prev) =>
       prev.map((conversation) =>
@@ -192,15 +197,38 @@ const MessagesPage: React.FC = () => {
     );
   };
 
+  const handleAttachClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    setSelectedFile(file);
+  };
+
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleSend = () => {
-    if (!draft.trim() || !selectedConversation) {
+    if ((!draft.trim() && !selectedFile) || !selectedConversation) {
       return;
     }
+
+    const messageText = draft.trim();
+    const attachmentText = selectedFile
+      ? `${messageText ? '\n\n' : ''}Attachment: ${selectedFile.name}`
+      : '';
+
+    const finalText = `${messageText}${attachmentText}`.trim();
 
     const newMessage: MessageItem = {
       id: Date.now(),
       sender: 'me',
-      text: draft.trim(),
+      text: finalText,
       time: 'Now',
     };
 
@@ -209,7 +237,9 @@ const MessagesPage: React.FC = () => {
         conversation.id === selectedConversation.id
           ? {
               ...conversation,
-              lastMessage: draft.trim(),
+              lastMessage: selectedFile
+                ? `Attachment sent: ${selectedFile.name}`
+                : messageText,
               lastTime: 'Now',
               messages: [...conversation.messages, newMessage],
             }
@@ -218,6 +248,7 @@ const MessagesPage: React.FC = () => {
     );
 
     setDraft('');
+    handleRemoveFile();
   };
 
   return (
@@ -434,13 +465,49 @@ const MessagesPage: React.FC = () => {
                     background: token.colorBgContainer,
                   }}
                 >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf"
+                    style={{ display: 'none' }}
+                    onChange={handleFileChange}
+                  />
+
                   <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                     <Space wrap>
-                      <Button icon={<PaperClipOutlined />}>Attach PDF</Button>
+                      <Button icon={<PaperClipOutlined />} onClick={handleAttachClick}>
+                        Attach PDF
+                      </Button>
                       <Tag icon={<ClockCircleOutlined />}>
-                        Demo only — no messages are being sent
+                        Demo only — no files are being uploaded
                       </Tag>
                     </Space>
+
+                    {selectedFile ? (
+                      <div
+                        style={{
+                          padding: 12,
+                          border: `1px solid ${token.colorBorderSecondary}`,
+                          borderRadius: 8,
+                          background: token.colorBgLayout,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 12,
+                        }}
+                      >
+                        <Text>
+                          Selected file: <Text strong>{selectedFile.name}</Text>
+                        </Text>
+                        <Button
+                          size="small"
+                          icon={<CloseOutlined />}
+                          onClick={handleRemoveFile}
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    ) : null}
 
                     <TextArea
                       rows={4}
