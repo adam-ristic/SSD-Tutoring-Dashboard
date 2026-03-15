@@ -23,7 +23,7 @@ import {
   Typography,
   theme,
 } from 'antd';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -191,8 +191,23 @@ const MessagesPage: React.FC = () => {
     });
   }, [search, conversations, activeFilter]);
 
+  useEffect(() => {
+    if (!filteredConversations.length) {
+      return;
+    }
+
+    const selectedStillVisible = filteredConversations.some(
+      (conversation) => conversation.id === selectedId,
+    );
+
+    if (!selectedStillVisible) {
+      setSelectedId(filteredConversations[0].id);
+      setSelectedFile(null);
+    }
+  }, [filteredConversations, selectedId]);
+
   const selectedConversation =
-    conversations.find((conversation) => conversation.id === selectedId) ??
+    filteredConversations.find((conversation) => conversation.id === selectedId) ??
     filteredConversations[0];
 
   const handleSelectConversation = (id: number) => {
@@ -210,6 +225,7 @@ const MessagesPage: React.FC = () => {
 
   const handleFilterChange = (filter: FilterType) => {
     setActiveFilter(filter);
+    setSelectedFile(null);
   };
 
   const handleAttachClick = () => {
