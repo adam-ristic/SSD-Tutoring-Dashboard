@@ -1,0 +1,197 @@
+﻿Name,Course Code,Subject,Province,Level,Stream,Pre-requisites,Notes
+Grade 12 Physics,SPH4U,Physics,Ontario,Grade 12,University,SPH3U,Additional course
+"Grade 12 Physics ",SPH4C,Physics,Ontario,Grade 12,College,SPH3U,Additional course
+Grade 12 Earth and Space Science,SES4U,Earth and Space Science,Ontario,Grade 12,University,SNC2D,Additional course
+Grade 12 Chemistry,SCH4U,Chemistry,Ontario,Grade 12,University,SCH3U,Additional course
+"Grade 12 Chemistry ",SCH4C,Chemistry,Ontario,Grade 12,College,"SNC2D, SNC2P",Additional course
+Grade 12 Biology,SBI4U,Biology,Ontario,Grade 12,University,SBI3U,Additional course
+"Grade 12 Science ",SNC4M,General Science,Ontario,Grade 12,"College, University","SBI3U, SCH3U, SNC2D, SNC2P, SPH3U",Additional course
+"Grade 12 Science ",SNC4E,General Science,Ontario,Grade 12,Workplace,"SNC2D, SNC2P",Additional course
+Grade 11 Physics,SPH3U,Physics,Ontario,Grade 11,University,SNC2D,Additional course
+Grade 11 Environmental Science,SVN3M,Environmental Science,Ontario,Grade 11,"College, University","SNC2D, SNC2P",Additional course
+Grade 11 Environmental Science,SVN3E,Environmental Science,Ontario,Grade 11,Workplace,"SNC2D, SNC2P",Additional course
+Grade 11 Chemistry,SCH3U,Chemistry,Ontario,Grade 11,University,SNC2D,Additional course
+Grade 11 Biology,SBI3U,Biology,Ontario,Grade 11,University,SNC2D,Additional course
+Grade 11 Biology,SBI3C,Biology,Ontario,Grade 11,College,"SNC2D, SNC2P",Additional course
+Grade 10 Science,SNC2D,General Science,Ontario,Grade 10,Academic,"SNC1D, SNC1P",Compulsory Course. Two science credits are needed to graduate
+Grade 10 Science,SNC2P,General Science,Ontario,Grade 10,Applied,"SNC1D, SNC1P",Compulsory Course. Two science credits are needed to graduate
+Grade 9 Science,SNC1D,General Science,Ontario,Grade 9,Academic,None,Compulsory Course. Two science credits are needed to graduate
+Grade 9 Science,SNC1P,General Science,Ontario,Grade 9,Applied,None,Compulsory Course. Two science credits are needed to graduate
+Grade 8 Science - Grade 1 Science,n/a,General Science,Ontario,Grade 8,Elemtentary,,Compulsory course
+"Grade 12 Biology ",Biology 30,Biology,Saskatchewan,Grade 12,Level 30,"Environmental science 20, Health Science 20",Additional course
+Grade 12 Chemistry,Chemistry 30,Chemistry,Saskatchewan,Grade 12,Level 30,Physical Science 20,Additional course
+Grade 12 Earth Science,Earth Science 30,Earth and Space Science,Saskatchewan,Grade 12,Level 30,"Environmental science 20, Health Science 20, Physical Science 20",Additional course
+Grade 12 Physics,Physics 30,Physics,Saskatchewan,Grade 12,Level 30,Physical Science 20,Additional course
+Grade 12 Science,Science 30,General Science,Saskatchewan,Grade 12,Level 30,"Computer Science 20, Environmental science 20, Health Science 20, Physical Science 20",Additional course
+Grade 12 Computer Science,Computer Science 30,Computer Science,Saskatchewan,Grade 12,Level 30,Computer Science 20,Additional course
+Grade 11 Environmental Science,Environmental Science 20,Environmental Science,Saskatchewan,Grade 11,Level 20,Science 10,Compulsory course (choice-based)
+Grade 11 Heath Science,Health Science 20,Health Science,Saskatchewan,Grade 11,Level 20,Science 10,Compulsory course (choice-based)
+Grade 11 Physical Science,Physical Science 20,Physical Science,Saskatchewan,Grade 11,Level 20,Science 10,Compulsory course (choice-based)
+Grade 11 Computer Science,Computer Science 20,Computer Science,Saskatchewan,Grade 11,Level 20,None,Compulsory course (choice-based)
+Grade 10 Science,Science 10,General Science,Saskatchewan,Grade 10,Level 10,None,Compulsory course
+Grade 9 - Grade 1 Science,n/a,General Science,Saskatchewan,Elementary,Elemtentary,None,Compulsory course
+Anatomy & Physiology 12,MATPH12,Biology,BC,Grade 12,University,MLFSC11,Additional course
+Biology/Life Sciences 12,MBI--12,Biology,BC,Grade 12,University,MLFSC11,Additional course
+Chemistry 12,MCH--12,Chemistry,BC,Grade 12,University,MCH--11,Additional course
+Physics 12,MPH—12,Physics,BC,Grade 12,University,MPH--11,Additional course
+Environmental Science 12,MEVSC12,Environmental Science,BC,Grade 12,University,"MCH--11, MESC-11, MEVSC11, MLFSC11, MPH--11, MSC-11, MSCCT11",Additional course
+Geology 12 / Earth Sciences 12,MGEOL12 (or local code),Environmental Science,BC,Grade 12,University,"MCH--11, MESC-11, MEVSC11, MLFSC11, MPH--11, MSC-11, MSCCT11",Additional course
+Marine Biology 12 / Specialized Science 12,MSPSC12 (or local code),Environmental Science,BC,Grade 12,University,"MCH--11, MESC-11, MEVSC11, MLFSC11, MPH--11, MSC-11, MSCCT11",Additional course
+"Science Research 12 / STEM 12 ",Local code,General Science,BC,Grade 12,University,"MCH--11, MESC-11, MEVSC11, MLFSC11, MPH--11, MSC-11, MSCCT11",Additional course
+AP Biology 12,ABIO-12,Biology,BC,Grade 12,University,"MATPH12, MLFSC11",Additional course
+AP Chemistry 12,ACHEM12,Chemistry,BC,Grade 12,University,"MCH--11, MCH--12",Additional course
+Science for Citizens 11,MSCCT11,General Science,BC,Grade 11,University,MCS-10,Additional course
+"Life Sciences 11 ",MLFSC11,Biology,BC,Grade 11,University,MCS-10,Additional course
+Chemistry 11,MCH--11,Chemistry,BC,Grade 11,University,MCS-10,Additional course
+Physics 11,MPH--11,Physics,BC,Grade 11,University,MCS-10,Additional course
+Earth Science 11,MESC-11,Earth and Space Science,BC,Grade 11,University,MCS-10,Additional course
+Environmental Science 11,MEVSC11,Environmental Science,BC,Grade 11,University,MCS-10,Additional course
+Science 11,MSC–11,General Science,BC,Grade 11,University,MCS-10,Additional course
+Science 10,MSC–10,General Science,BC,Grade 10,Academic,Science 9,Additional course
+K-9 Science,n/a,General Science,BC,Elementary,Elemtentary,None,Compulsory course
+Science 30,SCN3270,General Science,Alberta,Grade 12,University,"SCN2270, SCN2796, SCN2797",Additional course
+Science 24,SCN2288,General Science,Alberta,Grade 11,University,SCN1288,Additional course
+Science 20,SCN2270,General Science,Alberta,Grade 11,College,SCN1270,Additional course
+Science 20-4,KAE2783,General Science,Alberta,Grade 11,Workplace,KAE1783,Additional course
+Science 14,SCN1288,General Science,Alberta,Grade 10,Academic,Science 9,Compulsory course
+Science 10,SCN1270,General Science,Alberta,Grade 10,Applied,Science 9,Compulsory course
+Science 10-4,KAE1783,General Science,Alberta,Grade 10,Workplace,Science 9,Compulsory course
+Biology 20,SCN2231,Biology,Alberta,Grade 11,University,SCN1270,Additional course
+Biology 30,SCN3230,Biology,Alberta,Grade 12,University,SCN2231,Additional course
+Chemistry 20,SCN2796,Chemistry,Alberta,Grade 11,University,SCN1270,Additional course
+Chemistry 30,SCN3796,Chemistry,Alberta,Grade 12,University,SCN2796,Additional course
+Physics 20,SCN2797,Physics,Alberta,Grade 11,University,SCN1270,Additional course
+Physics 30,SCN3797,Physics,Alberta,Grade 12,University,SCN2797,Additional course
+Science 7-9,n/a,General Science,Alberta,Middle school,Middle School,None,Compulsory course
+K-6,n/a,General Science,Alberta,Elementary,Elemtentary,None,Compulsory course
+Interdisciplinary Topics in Science 40S,0140,General Science,Manitoba,Grade 12,University,Any 30S Science,Additional course
+Physics 40S,0123,Physics,Manitoba,Grade 12,University,0123,Additional course
+Chemistry 40S,0122,Chemistry,Manitoba,Grade 12,University,0122,Additional course
+Biology 40S,0124,Biology,Manitoba,Grade 12,University,0124,Additional course
+"Current Topics in Science 30S ",0139,General Science,Manitoba,Grade 11,University,0120,Additional course
+Physics 30S,0123,Physics,Manitoba,Grade 11,University,0120,Additional course
+Chemistry 30S,0122,Chemistry,Manitoba,Grade 11,University,0120,Additional course
+Biology 30S,0124,Biology,Manitoba,Grade 11,University,0120,Additional course
+Science 20F,0120,General Science,Manitoba,Grade 10,Academic,0120,Compulsory course
+Science 10F,0120,General Science,Manitoba,Grade 9,Academic,None,Compulsory course
+Science 5-8,n/a,General Science,Manitoba,Middle school,Middle School,None,Compulsory course
+Science K-4,n/a,General Science,Manitoba,Elementary,Elemtentary,None,Compulsory course
+Biology 11,11153,Biology,Nova Scotia,Grade 11,University,11249,Additional course
+Advanced Biology 11,11155,Biology,Nova Scotia,Grade 11,University,11249,Additional course
+Chemistry 11,11149,Chemistry,Nova Scotia,Grade 11,University,11249,Additional course
+Advanced Chemistry 11,11015,Chemistry,Nova Scotia,Grade 11,University,11149,Additional course
+Physics 11,11150,Physics,Nova Scotia,Grade 11,University,11249,Additional course
+Advanced Physics 11,11020,Physics,Nova Scotia,Grade 11,University,11150,Additional course
+Oceans 11,011214,Environmental Science,Nova Scotia,Grade 11,University,11249,Additional course
+Biology 12,11156,Biology,Nova Scotia,Grade 12,University,11153,Additional course
+Advanced Biology 12,11011,Biology,Nova Scotia,Grade 12,University,11156,Additional course
+Chemistry 12,11151,Chemistry,Nova Scotia,Grade 12,University,11015,Additional course
+Advanced Chemistry 12,11017,Chemistry,Nova Scotia,Grade 12,University,11151,Additional course
+Physics 12,11152,Physics,Nova Scotia,Grade 12,University,11150,Additional course
+Advanced Physics 12,11022,Physics,Nova Scotia,Grade 12,University,11152,Additional course
+Geology 12,11211,Environmental Science,Nova Scotia,Grade 12,University,11249,Additional course
+Science 10,11249,General Science,Nova Scotia,Grade 10,Academic,None,Compulsory course
+Science 9,n/a,General Science,Nova Scotia,Grade 9,Academic,None,Compulsory course
+Science K-8,n/a,General Science,Nova Scotia,Elementary,Elemtentary,None,Compulsory course
+Biology 111,111,Biology,New Brunswick,Grade 11,University,Science 10,Additional course
+Biology 112,112,Biology,New Brunswick,Grade 11,University,Science 10,Additional course
+Biology 121,121,Biology,New Brunswick,Grade 12,University,"Biology 111, Biology 112",Additional course
+Biology 122,122,Biology,New Brunswick,Grade 12,University,"Biology 111, Biology 112",Additional course
+Chemistry 111,111,Chemistry,New Brunswick,Grade 11,University,Science 10,Additional course
+Chemistry 112,112,Chemistry,New Brunswick,Grade 11,University,Science 10,Additional course
+Chemistry 121,121,Chemistry,New Brunswick,Grade 12,University,"Chemistry 111, Chemistry 112",Additional course
+Chemistry 122,122,Chemistry,New Brunswick,Grade 12,University,"Chemistry 111, Chemistry 112",Additional course
+Physics 111,111,Physics,New Brunswick,Grade 11,University,Science 10,Additional course
+Physics 112,112,Physics,New Brunswick,Grade 11,University,Science 10,Additional course
+Physics 121,121,Physics,New Brunswick,Grade 12,University,"Physics 111, Physics 112",Additional course
+Physics 122,122,Physics,New Brunswick,Grade 12,University,"Physics 111, Physics 112",Additional course
+Environmental Geoscience,110,Environmental Science,New Brunswick,Grade 12,University,Science 10,Additional course
+Environmental Science,120,Environmental Science,New Brunswick,Grade 12,University,Science 10,Additional course
+Aquatic Sciences,120,Environmental Science,New Brunswick,Grade 12,University,Science 10,Additional course
+Forestry,110,Environmental Science,New Brunswick,Grade 12,University,Science 10,Additional course
+Human Physiology,110,Biology,New Brunswick,Grade 12,University,Science 10,Additional course
+Science 10: Science for Sustainable Societies,n/a,General Science,New Brunswick,Grade 10,Academic,None,Compulsory course
+Science 9: Ecosystem Dynamics,n/a,General Science,New Brunswick,Grade 9,Academic,None,Compulsory course
+Science 6-8,n/a,General Science,New Brunswick,Middle school,Middle School,None,Compulsory course
+Science K-5,n/a,General Science,New Brunswick,Elementary,Elemtentary,None,Compulsory course
+Science 2200,2200,General Science,Newfoundland and Labrador,Grade 11,University,None,Additional course
+Biology 2201,2201,Biology,Newfoundland and Labrador,Grade 11,University,Science 1206,Additional course
+Chemistry 2202,2202,Chemistry,Newfoundland and Labrador,Grade 11,University,Science 1206,Additional course
+Physics 2204,2204,Physics,Newfoundland and Labrador,Grade 11,University,Science 1206,Additional course
+Science 3200,3200,General Science,Newfoundland and Labrador,Grade 12,University,Science 2200,Additional course
+Biology 3201,3201,Biology,Newfoundland and Labrador,Grade 12,University,Biology 2201,Additional course
+Chemistry 3202,3202,Chemistry,Newfoundland and Labrador,Grade 12,University,Chemistry 2202,Additional course
+Physics 3204,3204,Physics,Newfoundland and Labrador,Grade 12,University,Physics 2204,Additional course
+Earth Systems 3209,3209,Earth and Space Science,Newfoundland and Labrador,Grade 12,University,Science 1206,Additional course
+Environmental Science 3205,3205,Environmental Science,Newfoundland and Labrador,Grade 12,University,Science 1206,Additional course
+Science 1206 (Academic),1206,General Science,Newfoundland and Labrador,Grade 10,Academic,None,Compulsory course
+Sciences 1236 (Fr.),1236,General Science,Newfoundland and Labrador,Grade 10,Academic,None,Compulsory course
+Science 7-9,n/a,General Science,Newfoundland and Labrador,Middle school,Middle School,None,Compulsory course
+Science k-6,n/a,General Science,Newfoundland and Labrador,Elementary,Elemtentary,None,Compulsory course
+Science 10,SCI421A,General Science,PEI,Grade 10,Academic,None,Compulsory course
+Science 10,SCI431A,General Science,PEI,Grade 10,Academic,None,Compulsory course
+Applied science,SCI701A,General Science,PEI,Grade 10,Applied,None,Compulsory course
+Biology 11,BIO521A,Biology,PEI,Grade 11,University,SCI421A,Additional course
+Chemistry 11,CHM521A,Chemistry,PEI,Grade 11,University,SCI421A,Additional course
+Physics 11,PHY521A,Physics,PEI,Grade 11,University,SCI421A,Additional course
+Agriscience 11,AGS621A,Environmental Science,PEI,Grade 11,University,SCI421A,Additional course
+Animal Science 11,AGR621A,Environmental Science,PEI,Grade 11,University,SCI421A,Additional course
+Biology 12,BIO621A,Biology,PEI,Grade 12,University,BIO521A,Additional course
+Human Biology,BIO801A,Biology,PEI,Grade 12,University,BIO621A,Additional course
+Chemistry 12,CHM621A,Chemistry,PEI,Grade 12,University,CHM521A,Additional course
+Physics 12,PHY621A,Physics,PEI,Grade 12,University,PHY521A,Additional course
+Environmental Science 12,ENV621A,Environmental Science,PEI,Grade 12,University,SCI421A,Additional course
+Agriscience 12,AGS801A,Environmental Science,PEI,Grade 12,University,SCI421A,Additional course
+Animal Science 12,AGR801A,Environmental Science,PEI,Grade 12,University,SCI421A,Additional course
+Science 9,n/a,General Science,PEI,Grade 9,Academic,None,Compulsory course
+Science k-8,n/a,General Science,PEI,Elementary,Elemtentary,None,Compulsory course
+Science & Technology k-6,n/a,General Science,Northwest Territories,Elementary,Elemtentary,None,Compulsory course
+Science 7-9,n/a,General Science,Northwest Territories,Middle school,Middle School,None,Compulsory course
+Science 10,SCN1270,General Science,Northwest Territories,Grade 10,Academic,None,Compulsory course
+Experiential Science 10,SCN1289,General Science,Northwest Territories,Grade 10,Academic,None,Compulsory course
+Biology 20,SCN2231,Biology,Northwest Territories,Grade 11,University,SCN1270,Additional course
+Biology 30,SCN3230,Biology,Northwest Territories,Grade 12,University,SCN2231,Additional course
+Chemistry 20,SCN2796,Chemistry,Northwest Territories,Grade 11,University,SCN1270,Additional course
+Chemistry 30,SCN3796,Chemistry,Northwest Territories,Grade 12,University,SCN2796,Additional course
+Physics 20,SCN2797,Physics,Northwest Territories,Grade 11,University,SCN1270,Additional course
+Physics 30,SCN 3797,Physics,Northwest Territories,Grade 12,University,SCN2797,Additional course
+Experiential Science 20,SCN2289,General Science,Northwest Territories,Grade 11,University,SCN1270,Additional course
+Experiential Science 30,SCN3289,General Science,Northwest Territories,Grade 12,University,SCN2289,Additional course
+"Science 10 ",SCN1270,General Science,Nunavut,Grade 10,Academic,None,Additional course
+"Experiential Science 10 ",SCN1289,General Science,Nunavut,Grade 10,Academic,None,Additional course
+"Biology 20 ",SCN2231,Biology,Nunavut,Grade 11,University,SCN1270,Additional course
+"Biology 30 ",SCN3230,Biology,Nunavut,Grade 12,University,SCN2231,Additional course
+"Chemistry 20 ",SCN2796,Chemistry,Nunavut,Grade 11,University,SCN1270,Additional course
+"Chemistry 30 ",SCN3796,Chemistry,Nunavut,Grade 12,University,SCN2796,Additional course
+"Physics 20 ",SCN2797,Physics,Nunavut,Grade 11,University,SCN1270,Additional course
+"Physics 30 ",SCN 3797,Physics,Nunavut,Grade 12,University,SCN2797,Additional course
+"Experiential Science 20 ",SCN2289,General Science,Nunavut,Grade 11,University,SCN1270,Additional course
+"Experiential Science 30 ",SCN3289,General Science,Nunavut,Grade 12,University,SCN2289,Additional course
+Science & Technology K-6,n/a,General Science,Nunavut,Elementary,Elemtentary,None,Compulsory course
+Science 7-9,n/a,General Science,Nunavut,Middle school,Middle School,None,Compulsory course
+Science 10-4,KAE1783,General Science,Nunavut,Grade 10,Workplace,None,Compulsory course
+Science 20-4,KAE2783,General Science,Nunavut,Grade 11,Workplace,KAE1783,Additional course
+Applied Physics 11,SCN2265,Physics,Nunavut,Grade 11,Applied,SCN1270,Additional course
+Applied Physics 12,SCN3265,Physics,Nunavut,Grade 12,Applied,SCN2265,Additional course
+Science K-7,n/a,General Science,Yukon,Elementary,Elemtentary,None,Compulsory course
+Science 8,MSC 8,General Science,Yukon,Elementary,Elemtentary,None,Compulsory course
+Science 9,MSC 9,General Science,Yukon,Grade 9,Academic,None,Compulsory course
+Science 10,MSC 10,General Science,Yukon,Grade 10,Academic,MSC 9,Compulsory course
+Science for Citizens 11,MSCCIT 11,General Science,Yukon,Grade 11,University,MSC 10,Additional course
+Earth Sciences 11,MESC 11,Earth and Space Science,Yukon,Grade 11,University,MSC 10,Additional course
+Life Sciences 11,MLFSC 11,Biology,Yukon,Grade 11,University,MSC 10,Additional course
+Chemistry 11,MCH 11,Chemistry,Yukon,Grade 11,University,MSC 10,Additional course
+Physics 11,MPH 11,Physics,Yukon,Grade 11,University,MSC 10,Additional course
+Anatomy & Physiology 12,MATHPH 12,Biology,Yukon,Grade 12,University,MLFSC 11,Additional course
+Geology 12,MGEOL 12,Environmental Science,Yukon,Grade 12,University,Any Science 11,Additional course
+Chemistry 12,MCH 12,Chemistry,Yukon,Grade 12,University,MCH 11,Additional course
+Physics 12,MPH 12,Physics,Yukon,Grade 12,University,MPH 11,Additional course
+AP Psychology 12*,APSY-12,General Science,Yukon,Grade 12,University,MSC 10,Additional course
+Science & Technology k-6,n/a,General Science,Quebec,Elementary,Elemtentary,None,Compulsory course
+Science & Technology Sec I-III,n/a,General Science,Quebec,Middle school,Middle School,None,Compulsory course
+Science and Technology Sec IV,555-444,General Science,Quebec,Grade 11,Academic,Sec III Science,Compulsory course
+Applied Science and Technology sec IV,557-406,General Science,Quebec,Grade 11,Academic,Sec III Science,Compulsory course
+Science and the Environment Sec IV,558-402,General Science,Quebec,Grade 11,Academic,"555-444, 557-406",Additional courses
+Environmental Science and Technology Sec IV,558-404,General Science,Quebec,Grade 12,Academic,"555-444, 557-406",Additional courses
+Chemistry Sec V,551-504,Chemistry,Quebec,Grade 12,University,"558-402, 558-404",Additional courses
+"Physics Sec V ",553-504,Physics,Quebec,Grade 12,University,"558-402, 558-404",Additional courses

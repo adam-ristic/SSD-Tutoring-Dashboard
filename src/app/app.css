@@ -1,0 +1,88 @@
+@import url("https://use.typekit.net/trc5oew.css");
+@import 'tailwindcss';
+@plugin '../../node_modules/@tailwindcss/forms';
+@plugin '../../node_modules/@tailwindcss/typography';
+
+
+:root{
+    --color-background: oklch(0.9851 0 0); /*fafafa*/
+    --color-cards: oklch(1 0 0);/*FFFFFF*/
+
+    --color-letters: oklch(0 0 0); /*000000*/
+    
+    --color-primary: oklch(0.2995 0.1153 252.04);/*012e58 adapted to mac screen*/
+    --color-secondary: oklch(0.6444 0.1556 220.59);/*049dbf adapted to mac screen*/
+    --color-tertiary: oklch(0.5376 0.1496 235.13); /*0377a6 adapted to mac screen*/
+
+    --color-quaternary: oklch(0.7981 0.1559 84.02); /*ecb324 adapted to mac screen*/
+    --color-quaternary-hover: oklch(0.7028 0.1498 84.02);
+
+    --color-icons: #555555; 
+}
+
+
+@theme {
+    --color-background: var(--color-background);
+    --color-cards: var(--color-cards);
+    --color-letters: var(--color-letters);
+
+    --color-icons: var(--color-icons);
+    
+    --color-primary: var(--color-primary);
+    --color-secondary: var(--color-secondary);
+    --color-tertiary: var(--color-tertiary); 
+    --color-quaternary: var(--color-quaternary); 
+    --color-quaternary-hover: var(--color-quaternary-hover); 
+
+    --font-belgiano: 'Belgiano Serif', sans-serif;
+
+    --breakpoint-xs: 450px;
+
+    /* Radius tokens for buttons, cards, inputs */
+    --radius-none: 0;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-full: 9999px;
+}
+
+*{
+    font-family: "alibaba-sans", sans-serif;
+    font-optical-sizing: auto;
+}
+
+button, a, [role="button"] {
+    cursor: pointer;
+}
+
+img{ 
+   user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+    pointer-events: none;
+}
+
+html{
+    background-color: var(--color-background);
+}
+
+body{
+    max-width: 100dvw;
+
+}
+
+/*Remove arrows Input Number*/
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    /* display: none; <- Crashes Chrome on hover */
+    -webkit-appearance: none;
+    margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
+}
+
+input[type=number] {
+    appearance: textfield; /* Standard property for compatibility */
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield; /* Firefox */
+    
+}
