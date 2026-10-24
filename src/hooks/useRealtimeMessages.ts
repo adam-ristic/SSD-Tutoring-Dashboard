@@ -1,15 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { getSupabaseAuthBrowserClient } from '@/lib/supabase/auth-browser';
 import type { MessageRow } from '@/lib/supabase/types';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
-export type TypingUser = { wp_id: number };
+export type TypingUser = { user_id: string };
 
 export interface UseRealtimeMessagesOptions {
   conversationId: string | null;
-  currentWpId: number;
+  currentUserId: string;
   onNewMessage: (msg: MessageRow) => void;
   onMessageRead: (messageId: string) => void;
   // Called when a message arrives in a conversation OTHER than the active one
@@ -19,39 +19,39 @@ export interface UseRealtimeMessagesOptions {
 }
 
 export interface UseRealtimeMessagesReturn {
-  onlineWpIds: Set<number>;
-  typingWpIds: Set<number>;
+  onlineUserIds: Set<string>;
+  typingUserIds: Set<string>;
   setTyping: (typing: boolean) => void;
-  /** Maps wp_id → ISO timestamp of when they were last seen online */
-  lastSeenAt: Map<number, string>;
+  /** Maps user ID → ISO timestamp of when they were last seen online */
+  lastSeenAt: Map<string, string>;
 }
 
 const TYPING_CLEAR_DELAY_MS = 2500;
 
 export function useRealtimeMessages({
   conversationId,
-  currentWpId,
+  currentUserId,
   onNewMessage,
   onMessageRead,
   onUnreadMessage,
   watchConversationIds = [],
 }: UseRealtimeMessagesOptions): UseRealtimeMessagesReturn {
-  const [onlineWpIds, setOnlineWpIds] = useState<Set<number>>(new Set());
-  const [typingWpIds, setTypingWpIds] = useState<Set<number>>(new Set());
-  const [lastSeenAt, setLastSeenAt] = useState<Map<number, string>>(new Map());
+  const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(new Set());
+  const [typingUserIds, setTypingUserIds] = useState<Set<string>>(new Set());
+  const [lastSeenAt, setLastSeenAt] = useState<Map<string, string>>(new Map());
 
   const channelRef = useRef<RealtimeChannel | null>(null);
   const onlineChannelRef = useRef<RealtimeChannel | null>(null);
   const watchChannelsRef = useRef<RealtimeChannel[]>([]);
 
   const sendTypingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const recvTypingTimersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+  const recvTypingTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   // ── Active conversation channel (messages + reads + typing) ───────────────
   useEffect(() => {
-    if (!conversationId || conversationId.startsWith('mock-')) return;
+    if (!conversationId || !currentUserId) return;
 
-    const sb = getSupabaseBrowserClient();
+    const sb = getSupabaseAuthBrowserClient();
 
     if (channelRef.current) {
       sb.removeChannel(channelRef.current);
@@ -60,7 +60,7 @@ export function useRealtimeMessages({
 
     recvTypingTimersRef.current.forEach((t) => clearTimeout(t));
     recvTypingTimersRef.current.clear();
-    setTypingWpIds(new Set());
+    setTypingUserIds(new Set());
 
     const channel = sb.channel(`conversation:${conversationId}`);
 
@@ -74,31 +74,31 @@ export function useRealtimeMessages({
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'message_reads' },
       (payload) => {
-        const read = payload.new as { message_id: string; reader_wp_id: number };
-        if (read.reader_wp_id !== currentWpId) onMessageRead(read.message_id);
+        const read = payload.new as { message_id: string; reader_id: string };
+        if (read.reader_id !== currentUserId) onMessageRead(read.message_id);
       }
     );
 
     channel.on(
       'broadcast',
       { event: 'typing' },
-      (payload: { payload?: { wp_id: number; typing: boolean } }) => {
-        const { wp_id, typing } = payload.payload ?? {};
-        if (!wp_id || wp_id === currentWpId) return;
+      (payload) => {
+        const { user_id: senderId, typing } = (payload.payload ?? {}) as { user_id?: string; typing?: boolean };
+        if (!senderId || senderId === currentUserId) return;
 
-        const existing = recvTypingTimersRef.current.get(wp_id);
+        const existing = recvTypingTimersRef.current.get(senderId);
         if (existing) clearTimeout(existing);
 
         if (typing) {
-          setTypingWpIds((prev) => new Set([...prev, wp_id]));
+          setTypingUserIds((prev) => new Set([...prev, senderId]));
           const timer = setTimeout(() => {
-            recvTypingTimersRef.current.delete(wp_id);
-            setTypingWpIds((prev) => { const n = new Set(prev); n.delete(wp_id); return n; });
+            recvTypingTimersRef.current.delete(senderId);
+            setTypingUserIds((prev) => { const n = new Set(prev); n.delete(senderId); return n; });
           }, TYPING_CLEAR_DELAY_MS + 500);
-          recvTypingTimersRef.current.set(wp_id, timer);
+          recvTypingTimersRef.current.set(senderId, timer);
         } else {
-          recvTypingTimersRef.current.delete(wp_id);
-          setTypingWpIds((prev) => { const n = new Set(prev); n.delete(wp_id); return n; });
+          recvTypingTimersRef.current.delete(senderId);
+          setTypingUserIds((prev) => { const n = new Set(prev); n.delete(senderId); return n; });
         }
       }
     );
@@ -109,28 +109,28 @@ export function useRealtimeMessages({
     return () => {
       channelRef.current?.send({
         type: 'broadcast', event: 'typing',
-        payload: { wp_id: currentWpId, typing: false },
+        payload: { user_id: currentUserId, typing: false },
       });
       if (sendTypingTimerRef.current) { clearTimeout(sendTypingTimerRef.current); sendTypingTimerRef.current = null; }
       recvTypingTimersRef.current.forEach((t) => clearTimeout(t));
       recvTypingTimersRef.current.clear();
-      setTypingWpIds(new Set());
+      setTypingUserIds(new Set());
       sb.removeChannel(channel);
       channelRef.current = null;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, currentWpId]);
+  }, [conversationId, currentUserId]);
 
   // ── Background unread watchers (one channel per non-active conversation) ───
   useEffect(() => {
-    const sb = getSupabaseBrowserClient();
+    const sb = getSupabaseAuthBrowserClient();
 
     // Tear down previous watch channels
     watchChannelsRef.current.forEach((ch) => sb.removeChannel(ch));
     watchChannelsRef.current = [];
 
     const toWatch = watchConversationIds.filter(
-      (id) => id && !id.startsWith('mock-') && id !== conversationId
+      (id) => id && id !== conversationId
     );
 
     for (const watchId of toWatch) {
@@ -141,7 +141,7 @@ export function useRealtimeMessages({
         (payload) => {
           const row = payload.new as MessageRow;
           // Only count messages from the other user
-          if (row.sender_wp_id !== currentWpId) {
+          if (row.sender_id !== currentUserId) {
             onUnreadMessage?.(watchId, row);
           }
         }
@@ -155,11 +155,11 @@ export function useRealtimeMessages({
       watchChannelsRef.current = [];
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, currentWpId, watchConversationIds.join(',')]);
+  }, [conversationId, currentUserId, watchConversationIds.join(',')]);
 
   // ── Global online presence channel ────────────────────────────────────────
   useEffect(() => {
-    const sb = getSupabaseBrowserClient();
+    const sb = getSupabaseAuthBrowserClient();
 
     if (onlineChannelRef.current) {
       sb.removeChannel(onlineChannelRef.current);
@@ -167,22 +167,22 @@ export function useRealtimeMessages({
     }
 
     const onlineChannel = sb.channel('online-users', {
-      config: { presence: { key: String(currentWpId) } },
+      config: { presence: { key: currentUserId } },
     });
 
     const syncOnline = () => {
       const state = onlineChannel.presenceState();
-      setOnlineWpIds(new Set(Object.keys(state).map(Number).filter((id) => id !== currentWpId)));
+      setOnlineUserIds(new Set(Object.keys(state).filter((id) => id !== currentUserId)));
     };
 
     onlineChannel.on('presence', { event: 'sync' }, syncOnline);
     onlineChannel.on('presence', { event: 'join' }, syncOnline);
-    onlineChannel.on('presence', { event: 'leave' }, (payload: { leftPresences?: Array<{ wp_id?: unknown; last_seen_at?: unknown }> }) => {
+    onlineChannel.on('presence', { event: 'leave' }, (payload: { leftPresences?: Array<{ user_id?: unknown; last_seen_at?: unknown }> }) => {
       syncOnline();
       const left = payload.leftPresences ?? [];
       for (const p of left) {
-        const id = typeof p.wp_id === 'number' ? p.wp_id : typeof p.wp_id === 'string' ? Number(p.wp_id) : NaN;
-        if (!Number.isFinite(id) || id === currentWpId) continue;
+        const id = typeof p.user_id === 'string' ? p.user_id : '';
+        if (!id || id === currentUserId) continue;
         const ts = typeof p.last_seen_at === 'string' ? p.last_seen_at : new Date().toISOString();
         setLastSeenAt((prev) => new Map(prev).set(id, ts));
       }
@@ -190,7 +190,7 @@ export function useRealtimeMessages({
 
     onlineChannel.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
-        onlineChannel.track({ wp_id: currentWpId, online: true, last_seen_at: new Date().toISOString() });
+        onlineChannel.track({ user_id: currentUserId, online: true, last_seen_at: new Date().toISOString() });
         syncOnline();
       }
     });
@@ -201,7 +201,7 @@ export function useRealtimeMessages({
       sb.removeChannel(onlineChannel);
       onlineChannelRef.current = null;
     };
-  }, [currentWpId]);
+  }, [currentUserId]);
 
   // ── Typing control ─────────────────────────────────────────────────────────
   const setTyping = useCallback(
@@ -210,7 +210,7 @@ export function useRealtimeMessages({
 
       channelRef.current?.send({
         type: 'broadcast', event: 'typing',
-        payload: { wp_id: currentWpId, typing },
+        payload: { user_id: currentUserId, typing },
       });
 
       if (typing) {
@@ -218,13 +218,13 @@ export function useRealtimeMessages({
           sendTypingTimerRef.current = null;
           channelRef.current?.send({
             type: 'broadcast', event: 'typing',
-            payload: { wp_id: currentWpId, typing: false },
+            payload: { user_id: currentUserId, typing: false },
           });
         }, TYPING_CLEAR_DELAY_MS);
       }
     },
-    [currentWpId]
+    [currentUserId]
   );
 
-  return { onlineWpIds, typingWpIds, setTyping, lastSeenAt };
+  return { onlineUserIds, typingUserIds, setTyping, lastSeenAt };
 }

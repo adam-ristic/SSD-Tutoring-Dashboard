@@ -1,16 +1,6 @@
 # Supabase Setup Guide
 
-Follow these steps in order. Most steps are just copy-paste into the Supabase dashboard.
-
----
-
-## Security Disclaimer
-
-> **The current security configuration is temporary and not production-ready.**
->
-> RLS (Row Level Security) is disabled on all three message tables, and the anon (public) API key has unrestricted read/write access to all data. This is intentional for now — proper row-level security requires integrating with the WordPress authentication backend so that Supabase can verify who each user is before granting access. That integration is planned but not yet implemented.
->
-> Until that work is done, this setup should only be used in a trusted, internal environment. Do not expose this project publicly.
+The dashboard uses Supabase for everything: sign-in (Supabase Auth), user profiles, messaging (Postgres + Realtime) and file attachments (Storage). Follow these steps in order.
 
 ---
 
@@ -23,196 +13,93 @@ Follow these steps in order. Most steps are just copy-paste into the Supabase da
 
 ---
 
-## Step 2 — Add credentials to your `.env.local` file
+## Step 2 — Add credentials to `.env.local`
 
-In your project folder, copy `.env.example` to a new file called `.env.local`. Then fill in these four lines using the values from your Supabase dashboard:
+Copy `.env.example` to a new file called `.env.local`, then fill in these three lines:
 
-| Line in `.env.local`                   | Where to find it in Supabase                        |
-| -------------------------------------- | --------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Project Settings → Data API → **API URL**           |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys → **Publishable Key**   |
-| `SUPABASE_SECRET_KEY`                  | Project Settings → API Keys → **Secret Keys**       |
-| `SUPABASE_JWT_SECRET`                  | Project Settings → JWT Keys → **Legacy JWT Secret** |
+| Line in `.env.local`                   | Where to find it in Supabase                      |
+| -------------------------------------- | ------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Project Settings → Data API → **API URL**         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings → API Keys → **Publishable Key** |
+| `SUPABASE_SECRET_KEY`                  | Project Settings → API Keys → **Secret Keys**     |
 
-> Do not share `.env.local` or commit it to GitHub. The Secret Key gives full access to your database.
+> Do not share `.env.local` or commit it. The Secret Key bypasses all security rules.
 
 ---
 
-## Step 3 — Create the database tables
+## Step 3 — Create the database
 
 1. In your Supabase project, click **SQL Editor** in the left sidebar.
 2. Click **New query**.
-3. Copy and paste the entire block below, then click **Run**.
+3. Paste the entire contents of [`migrations/001_schema.sql`](migrations/001_schema.sql) and click **Run**.
 
-```sql
--- Table: conversations
-create table public.conversations (
-  id            uuid primary key default gen_random_uuid(),
-  student_wp_id integer not null,
-  tutor_wp_id   integer not null,
-  created_at    timestamptz not null default now(),
-  unique (student_wp_id, tutor_wp_id)
-);
+This creates:
 
--- Table: messages
-create table public.messages (
-  id              uuid primary key default gen_random_uuid(),
-  conversation_id uuid not null references public.conversations(id) on delete cascade,
-  sender_wp_id    integer not null,
-  sender_role     text not null check (sender_role in ('student', 'tutor')),
-  body            text not null default '',
-  attachment_url  text,
-  attachment_name text,
-  attachment_mime text,
-  created_at      timestamptz not null default now()
-);
+| Object | Purpose |
+|--------|---------|
+| `profiles` | One row per user (name, email, role). Filled automatically from Supabase Auth by a trigger. |
+| `conversations` | One row per pair of users who have opened a chat. |
+| `messages` | Chat messages, including attachment links. |
+| `message_reads` | Read receipts (powers "seen" and unread counts). |
+| `user_presence` | Last time each user was active ("Last seen…"). |
+| `chat-attachments` bucket | Private storage for files sent in chat (25 MB limit). |
 
-create index on public.messages (conversation_id, created_at desc);
+It also turns on Row Level Security: users can only read conversations they are part of, can only send messages as themselves, and can see every other user's name and role so they can start a chat. Realtime is enabled on `messages` and `message_reads` so chats update live.
 
--- Table: message_reads
-create table public.message_reads (
-  message_id   uuid not null references public.messages(id) on delete cascade,
-  reader_wp_id integer not null,
-  read_at      timestamptz not null default now(),
-  primary key (message_id, reader_wp_id)
-);
-```
-
-You should see "Success. No rows returned" — that means it worked.
+The script is safe to run again.
 
 ---
 
-## Step 3b — Add the user presence table
+## Step 4 — Enable email sign-in
 
-Still in the **SQL Editor**, create a new query, paste the block below, and click **Run**.
-
-```sql
--- Table: user_presence
-create table public.user_presence (
-  wp_id        integer primary key,
-  last_seen_at timestamptz not null default now()
-);
-
-alter table public.user_presence enable row level security;
-
-create policy "anyone can read presence"
-  on public.user_presence for select
-  using (true);
-
-create policy "users can upsert own presence"
-  on public.user_presence for insert
-  with check (wp_id = current_wp_id());
-
-create policy "users can update own presence"
-  on public.user_presence for update
-  using (wp_id = current_wp_id());
-```
-
-This table stores the last time each user was active in the messages page. It is used to display accurate "Last seen X ago" timestamps.
+Click **Authentication** → **Sign In / Providers** and make sure **Email** is enabled.
 
 ---
 
-## Step 4 — Set up table access policies
+## Step 5 — Create the test accounts
 
-Still in the **SQL Editor**, create a new query, paste the block below, and click **Run**.
+In the project folder, run:
 
-```sql
--- conversations
-alter table public.conversations disable row level security;
-
-create policy "anon full access conversations"
-  on public.conversations for all to public
-  using (true) with check (true);
-
--- messages
-alter table public.messages disable row level security;
-
-create policy "anon full access messages"
-  on public.messages for all to public
-  using (true) with check (true);
-
--- message_reads
-alter table public.message_reads disable row level security;
-
-create policy "anon full access message_reads"
-  on public.message_reads for all to public
-  using (true) with check (true);
+```bash
+npm run seed:auth
 ```
+
+This creates (or resets) the accounts below. It uses `SUPABASE_SECRET_KEY` from `.env.local`.
+
+| Email | Role | Password |
+|-------|------|----------|
+| `professor1@example.com` | Professor | `Password123!` |
+| `professor2@example.com` | Professor | `Password123!` |
+| `professor3@example.com` | Professor | `Password123!` |
+| `student1@example.com` | Student | `Password123!` |
+| `student2@example.com` | Student | `Password123!` |
+| `student3@example.com` | Student | `Password123!` |
+
+The account list lives in `src/lib/auth/test-accounts.json`. In development, the login page's **Test accounts** panel fills in these credentials for you.
+
+To try chat, sign in as one user in a normal window and as another in a private window.
 
 ---
 
-## Step 5 — Create the `current_wp_id` database function
+## Adding real users
 
-Still in the **SQL Editor**, create a new query, paste the block below, and click **Run**.
-
-```sql
-create or replace function public.current_wp_id()
-returns integer
-language sql
-stable
-as $$
-  select coalesce(
-    (auth.jwt()->>'wp_id')::integer,
-    (current_setting('request.jwt.claims', true)::json->>'wp_id')::integer
-  );
-$$;
-```
-
-This function reads the WordPress user ID from the login token. It's needed for future security improvements.
-
----
-
-## Step 6 — Create the file upload bucket
-
-1. Click **Storage** in the left sidebar.
-2. Click **New bucket**.
-3. Set the name to exactly: `chat-attachments`
-4. Keep it set to **Private**.
-5. Set **File size limit** to `25`.
-6. In the **Allowed MIME types** field, paste:
-   ```
-   image/jpeg, image/png, image/gif, image/webp, application/pdf, text/plain, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-   ```
-7. Click **Save**.
-
-### Add storage policies
-
-Go to **SQL Editor**, create a new query, paste the block below, and click **Run**.
+Create the user under **Authentication** → **Users**, then give them a role in the SQL Editor:
 
 ```sql
-create policy "auth users can read"
-  on storage.objects for select to public
-  using (bucket_id = 'chat-attachments');
-
-create policy "auth users can upload"
-  on storage.objects for insert to public
-  with check (bucket_id = 'chat-attachments');
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role": "student"}'::jsonb,
+    raw_user_meta_data = raw_user_meta_data || '{"full_name": "Jane Doe"}'::jsonb
+where email = 'jane@example.com';
 ```
 
----
-
-## Step 7 — Enable realtime (live chat updates)
-
-Go to **SQL Editor**, create a new query, paste the block below, and click **Run**.
-
-```sql
-alter publication supabase_realtime add table public.messages;
-alter publication supabase_realtime add table public.message_reads;
-alter publication supabase_realtime add table public.conversations;
-```
-
-This allows the chat to update instantly without refreshing the page.
+Use `"professor"` for professors. Accounts without a role cannot sign in to the dashboard.
 
 ---
 
 ## Checklist
 
 - [ ] Supabase project created
-- [ ] `.env.local` file filled in with all four values
-- [ ] Step 3 SQL ran successfully (3 tables created)
-- [ ] Step 3b SQL ran successfully (`user_presence` table created)
-- [ ] Step 4 SQL ran successfully (access policies set)
-- [ ] Step 5 SQL ran successfully (`current_wp_id` function created)
-- [ ] `chat-attachments` storage bucket created
-- [ ] Step 6 storage policy SQL ran successfully
-- [ ] Step 7 realtime SQL ran successfully
+- [ ] `.env.local` filled in with all three values
+- [ ] `001_schema.sql` ran successfully
+- [ ] Email sign-in enabled
+- [ ] `npm run seed:auth` created the test accounts

@@ -11,9 +11,9 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
-import { useDevIdentity } from '@/lib/devIdentity';
-import { getTotalUnreadCountAction, getSenderNameAction } from '@/app/student/messages/actions';
+import { getSupabaseAuthBrowserClient } from '@/lib/supabase/auth-browser';
+import { useRequiredAuth } from '@/lib/auth/AuthProvider';
+import { getTotalUnreadCountAction, getSenderNameAction } from '@/app/messages/actions';
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 
@@ -35,7 +35,7 @@ export function useMessagesUnread() {
 
 interface MessageToast {
   id: string;
-  senderWpId: number;
+  senderId: string;
   senderName: string;
   preview: string;
   href: string;
@@ -43,42 +43,21 @@ interface MessageToast {
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
-interface MessagesUnreadProviderProps {
-  children: React.ReactNode;
-  /** The WP user ID read from the session cookie server-side. Used in production. */
-  wpUserId: number | null;
-}
-
-export function MessagesUnreadProvider({ children, wpUserId }: MessagesUnreadProviderProps) {
+export function MessagesUnreadProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { customerIdOverride, professorIdOverride, isHydrated } = useDevIdentity();
+  const userId = useRequiredAuth().userId;
   const channelsRef = useRef<RealtimeChannel[]>([]);
 
-  const onMessagesPage = !!(pathname?.endsWith('/messages'));
-
-  // Resolve effective user ID:
-  // - Dev: use DevIdentity override (falls back to default mock ID if no override set)
-  // - Prod: use the cookie-based wpUserId passed from the server layout
-  const isProfessorRoute = !!(pathname?.startsWith('/professor'));
-  const resolvedWpId: number | null = (() => {
-    if (process.env.NODE_ENV === 'development') {
-      if (!isHydrated) return null;
-      const devOverride = isProfessorRoute ? professorIdOverride : customerIdOverride;
-      return devOverride ?? (isProfessorRoute ? 10 : 1);
-    }
-    return wpUserId;
-  })();
+  const onMessagesPage = pathname === '/messages';
 
   const [totalUnread, setTotalUnread] = useState(0);
   const [toasts, setToasts] = useState<MessageToast[]>([]);
 
-  // Keep refs so realtime callbacks always read the current route without stale closures
+  // Keep a ref so realtime callbacks always read the current route without stale closures
   const onMessagesPageRef = useRef(onMessagesPage);
-  const pathnameRef = useRef(pathname);
   useEffect(() => {
     onMessagesPageRef.current = onMessagesPage;
-    pathnameRef.current = pathname;
-  }, [onMessagesPage, pathname]);
+  }, [onMessagesPage]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -86,14 +65,14 @@ export function MessagesUnreadProvider({ children, wpUserId }: MessagesUnreadPro
 
   // Subscribe to Supabase realtime for badge + toasts
   useEffect(() => {
-    if (!resolvedWpId || resolvedWpId <= 0) return;
+    if (!userId) return;
 
     // Initial count
-    getTotalUnreadCountAction(resolvedWpId).then(setTotalUnread);
+    getTotalUnreadCountAction().then(setTotalUnread);
 
-    let sb: ReturnType<typeof getSupabaseBrowserClient>;
+    let sb: ReturnType<typeof getSupabaseAuthBrowserClient>;
     try {
-      sb = getSupabaseBrowserClient();
+      sb = getSupabaseAuthBrowserClient();
     } catch {
       // Supabase not configured — badge and toasts won't update in real time
       return;
@@ -101,36 +80,33 @@ export function MessagesUnreadProvider({ children, wpUserId }: MessagesUnreadPro
 
     // New incoming messages → update badge + maybe show toast
     const msgChannel = sb
-      .channel(`unread-badge-messages-${resolvedWpId}`)
+      .channel(`unread-badge-messages-${userId}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages' },
         async (payload) => {
           const row = payload.new as {
-            sender_wp_id: number;
+            sender_id: string;
             body: string;
             attachment_name: string | null;
           };
-          if (row.sender_wp_id === resolvedWpId) return; // own message
+          if (row.sender_id === userId) return; // own message
 
-          getTotalUnreadCountAction(resolvedWpId).then(setTotalUnread);
+          getTotalUnreadCountAction().then(setTotalUnread);
 
           // Toast only when the user is NOT on the messages page
           if (!onMessagesPageRef.current) {
-            const senderName = await getSenderNameAction(row.sender_wp_id);
+            const senderName = await getSenderNameAction(row.sender_id);
             const rawPreview = row.attachment_name
               ? `📎 ${row.attachment_name}`
               : row.body;
             const preview =
               rawPreview.length > 60 ? rawPreview.slice(0, 57) + '…' : rawPreview;
-            const toastId = `${row.sender_wp_id}-${Date.now()}`;
-            const messagesBase = pathnameRef.current?.startsWith('/professor')
-              ? '/professor/messages'
-              : '/student/messages';
-            const href = `${messagesBase}?from=${row.sender_wp_id}`;
+            const toastId = `${row.sender_id}-${Date.now()}`;
+            const href = `/messages?with=${row.sender_id}`;
             setToasts((prev) => [
               ...prev,
-              { id: toastId, senderWpId: row.sender_wp_id, senderName, preview, href },
+              { id: toastId, senderId: row.sender_id, senderName, preview, href },
             ]);
             setTimeout(() => dismissToast(toastId), 5000);
           }
@@ -140,14 +116,14 @@ export function MessagesUnreadProvider({ children, wpUserId }: MessagesUnreadPro
 
     // Read receipts → decrement badge
     const readsChannel = sb
-      .channel(`unread-badge-reads-${resolvedWpId}`)
+      .channel(`unread-badge-reads-${userId}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'message_reads' },
         (payload) => {
-          const row = payload.new as { reader_wp_id: number };
-          if (row.reader_wp_id === resolvedWpId) {
-            getTotalUnreadCountAction(resolvedWpId).then(setTotalUnread);
+          const row = payload.new as { reader_id: string };
+          if (row.reader_id === userId) {
+            getTotalUnreadCountAction().then(setTotalUnread);
           }
         }
       )
@@ -160,7 +136,7 @@ export function MessagesUnreadProvider({ children, wpUserId }: MessagesUnreadPro
       channelsRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedWpId]);
+  }, [userId]);
 
   // Dismiss all toasts when navigating to the messages page
   useEffect(() => {

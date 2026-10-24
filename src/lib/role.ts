@@ -1,18 +1,13 @@
 export type UserRole = 'student' | 'professor';
 
-export const USER_ROLE_COOKIE_NAME = 'user_role';
-
-export type CookieStore = {
-  get(name: string): { value: string } | undefined;
+export const ROLE_LABEL: Record<UserRole, string> = {
+  student: 'Student',
+  professor: 'Professor',
 };
 
-/**
- * Reads the user role from the request cookie store.
- * Use in Server Components: getRoleFromCookie(await cookies())
- * Use in middleware: getRoleFromCookie(request.cookies)
- */
-export function getRoleFromCookie(store: CookieStore): UserRole | null {
-  const value = store.get(USER_ROLE_COOKIE_NAME)?.value;
-  if (value === 'student' || value === 'professor') return value;
-  return null;
+/** Where signed-in users land. */
+export const HOME_PATH = '/messages';
+
+export function isUserRole(value: unknown): value is UserRole {
+  return value === 'student' || value === 'professor';
 }

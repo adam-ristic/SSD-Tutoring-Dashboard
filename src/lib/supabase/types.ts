@@ -1,33 +1,50 @@
+// Mirrors supabase/migrations/001_schema.sql.
 export interface Database {
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string;
+          email: string;
+          full_name: string;
+          role: 'student' | 'professor' | null;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          email: string;
+          full_name?: string;
+          role?: 'student' | 'professor' | null;
+          created_at?: string;
+        };
+        Update: {
+          email?: string;
+          full_name?: string;
+          role?: 'student' | 'professor' | null;
+        };
+        Relationships: [];
+      };
       conversations: {
         Row: {
           id: string;
-          student_wp_id: number;
-          tutor_wp_id: number;
+          user_a: string;
+          user_b: string;
           created_at: string;
         };
         Insert: {
           id?: string;
-          student_wp_id: number;
-          tutor_wp_id: number;
+          user_a: string;
+          user_b: string;
           created_at?: string;
         };
-        Update: {
-          id?: string;
-          student_wp_id?: number;
-          tutor_wp_id?: number;
-          created_at?: string;
-        };
+        Update: Record<string, never>;
         Relationships: [];
       };
       messages: {
         Row: {
           id: string;
           conversation_id: string;
-          sender_wp_id: number;
-          sender_role: 'student' | 'tutor';
+          sender_id: string;
           body: string;
           attachment_url: string | null;
           attachment_name: string | null;
@@ -37,8 +54,7 @@ export interface Database {
         Insert: {
           id?: string;
           conversation_id: string;
-          sender_wp_id: number;
-          sender_role: 'student' | 'tutor';
+          sender_id: string;
           body?: string;
           attachment_url?: string | null;
           attachment_name?: string | null;
@@ -53,25 +69,24 @@ export interface Database {
       message_reads: {
         Row: {
           message_id: string;
-          reader_wp_id: number;
+          reader_id: string;
           read_at: string;
         };
         Insert: {
           message_id: string;
-          reader_wp_id: number;
+          reader_id: string;
           read_at?: string;
         };
         Update: Record<string, never>;
         Relationships: [];
       };
-    };
       user_presence: {
         Row: {
-          wp_id: number;
+          user_id: string;
           last_seen_at: string;
         };
         Insert: {
-          wp_id: number;
+          user_id: string;
           last_seen_at?: string;
         };
         Update: {
@@ -85,6 +100,7 @@ export interface Database {
   };
 }
 
+export type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 export type ConversationRow = Database['public']['Tables']['conversations']['Row'];
 export type MessageRow = Database['public']['Tables']['messages']['Row'];
 export type MessageReadRow = Database['public']['Tables']['message_reads']['Row'];

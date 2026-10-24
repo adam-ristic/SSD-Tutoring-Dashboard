@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { getCurrentIdentity } from '@/lib/supabase/auth-server';
+import { isParticipant } from '@/lib/supabase/messages';
 import { randomUUID } from 'crypto';
 
 const MAX_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
@@ -23,9 +25,8 @@ const ALLOWED_MIMES = new Set([
  * Uploads a file to Supabase Storage and returns a signed URL.
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const wpIdHeader = request.headers.get('x-wp-id');
-  const wpId = wpIdHeader ? parseInt(wpIdHeader, 10) : NaN;
-  if (!Number.isFinite(wpId) || wpId <= 0) {
+  const userId = (await getCurrentIdentity())?.userId;
+  if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -45,6 +46,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!conversationId || typeof conversationId !== 'string') {
     return NextResponse.json({ error: 'conversation_id is required' }, { status: 400 });
   }
+  if (!(await isParticipant(conversationId, userId))) {
+    return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
+  }
 
   if (file.size > MAX_SIZE_BYTES) {
     return NextResponse.json({ error: 'File exceeds 25 MB limit' }, { status: 413 });
@@ -60,6 +64,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const storagePath = `${conversationId}/${randomUUID()}-${safeName}`;
 
   const sb = getSupabaseServiceClient();
+  if (!sb) {
+    return NextResponse.json({ error: 'Server misconfiguration' }, { status: 500 });
+  }
   const arrayBuffer = await file.arrayBuffer();
 
   const { error: uploadError } = await sb.storage

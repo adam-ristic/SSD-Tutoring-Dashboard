@@ -3,18 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import type { UserRole } from '@/lib/role';
-import { getNavItems } from '@/config/nav';
+import { navItems as items } from '@/config/nav';
 import { useMessagesUnread } from '@/context/MessagesUnreadContext';
 
 export interface LeftNavbarProps {
-  role: UserRole;
   className?: string;
 }
 
-export default function LeftNavbar({ role, className }: LeftNavbarProps) {
+export default function LeftNavbar({ className }: LeftNavbarProps) {
   const pathname = usePathname();
-  const items = getNavItems(role);
   const { totalUnread } = useMessagesUnread();
 
   return (

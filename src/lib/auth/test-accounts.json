@@ -1,0 +1,11 @@
+{
+  "password": "Password123!",
+  "accounts": [
+    { "email": "professor1@example.com", "name": "Professor One", "role": "professor" },
+    { "email": "professor2@example.com", "name": "Professor Two", "role": "professor" },
+    { "email": "professor3@example.com", "name": "Professor Three", "role": "professor" },
+    { "email": "student1@example.com", "name": "Student One", "role": "student" },
+    { "email": "student2@example.com", "name": "Student Two", "role": "student" },
+    { "email": "student3@example.com", "name": "Student Three", "role": "student" }
+  ]
+}
