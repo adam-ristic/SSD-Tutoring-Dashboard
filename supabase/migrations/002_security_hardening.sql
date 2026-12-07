@@ -15,6 +15,7 @@
 --   OA-3   token works after logout           -> restrictive "active session" policies
 --   R-1    (own review) attachment URL could point to any website
 --   R-2    (own review) anon role still had table privileges
+--   R-8    (own review) a self-registered account with no role could use the API
 -- ============================================================
 
 BEGIN;
@@ -59,6 +60,40 @@ BEGIN
       'CREATE POLICY "require active session" ON public.%I AS RESTRICTIVE FOR ALL TO authenticated
          USING ((SELECT public.session_is_active()))
          WITH CHECK ((SELECT public.session_is_active()))', t);
+  END LOOP;
+END $$;
+
+-- ------------------------------------------------------------
+-- 1b. Only accounts with an assigned role (R-8)
+--
+-- Supabase allows sign-ups through the public API unless they are turned
+-- off. Such an account has no student/professor role, so the app refuses
+-- it, but the database used to treat it like any signed-in user (read the
+-- directory, open conversations). Roles live in app_metadata, which only
+-- the service role can write.
+-- ------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.has_app_role()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $$
+  SELECT coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') IN ('student', 'professor');
+$$;
+
+REVOKE ALL ON FUNCTION public.has_app_role() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.has_app_role() TO authenticated;
+
+DO $$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['profiles','conversations','messages','message_reads','user_presence']
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS "require assigned role" ON public.%I', t);
+    EXECUTE format(
+      'CREATE POLICY "require assigned role" ON public.%I AS RESTRICTIVE FOR ALL TO authenticated
+         USING ((SELECT public.has_app_role()))
+         WITH CHECK ((SELECT public.has_app_role()))', t);
   END LOOP;
 END $$;
 
@@ -159,7 +194,7 @@ AS $$
 DECLARE
   conv UUID;
 BEGIN
-  IF auth.uid() IS NULL OR NOT public.session_is_active() THEN
+  IF auth.uid() IS NULL OR NOT public.session_is_active() OR NOT public.has_app_role() THEN
     RETURN FALSE;
   END IF;
   IF topic = 'online-users' THEN
@@ -299,6 +334,7 @@ COMMIT;
 -- Quick checks after running (each should return the value shown)
 -- ============================================================
 -- SELECT count(*) FROM pg_policies WHERE policyname = 'require active session';      -- 5
+-- SELECT count(*) FROM pg_policies WHERE policyname = 'require assigned role';       -- 5
 -- SELECT count(*) FROM pg_policies WHERE schemaname = 'realtime'
 --   AND policyname LIKE 'participants % on their topics';                             -- 2
 -- SELECT has_column_privilege('authenticated', 'public.profiles', 'email', 'SELECT'); -- false

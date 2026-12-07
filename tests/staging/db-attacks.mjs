@@ -191,6 +191,21 @@ console.log(`mode=${MODE}  conversation=${conv.id}\n`);
     `rows before logout: ${before.data?.length ?? 0}; rows with replayed token: ${rows}`);
 }
 
+// ── R-8: self-registered account with no role ───────────────────────────────
+{
+  const email = `norole-${Date.now()}@example.com`;
+  // Same result as a sign-up through the public API: a user with no app role.
+  const { data: created } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+  const nr = await login(email);
+  const { data: dir } = await nr.c.from('profiles').select('id, full_name, role');
+  const [a, b] = nr.id < s1.id ? [nr.id, s1.id] : [s1.id, nr.id];
+  const { error: convErr2 } = await nr.c.from('conversations').insert({ user_a: a, user_b: b });
+  record('R-8', 'attack', 'Self-registered account with no role reads the directory / opens a chat',
+    (dir?.length ?? 0) === 0 && !!convErr2,
+    `profiles visible: ${dir?.length ?? 0}; create conversation: ${convErr2 ? `denied (${convErr2.code})` : 'allowed'}`);
+  await admin.auth.admin.deleteUser(created.user.id);
+}
+
 // ── Clean up rows this run added ────────────────────────────────────────────
 await admin.from('messages').delete().eq('conversation_id', conv.id);
 
