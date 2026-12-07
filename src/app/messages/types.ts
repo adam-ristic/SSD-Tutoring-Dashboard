@@ -25,7 +25,7 @@ export interface ChatMessage {
   attachment?: {
     title: string;    // Filename
     subtitle: string; // Friendly MIME label
-    url: string;      // Signed URL
+    url: string;      // /api/messages/attachments/<message id> (or a local preview)
     mime: string;
   };
 }
@@ -36,7 +36,7 @@ export interface PendingAttachment {
   uploading: boolean;
   error?: string;
   result?: {
-    url: string;
+    path: string;     // Storage path returned by the upload route
     name: string;
     mime: string;
   };

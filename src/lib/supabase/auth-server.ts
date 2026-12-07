@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { identityFromUser, type AuthIdentity } from '@/lib/auth/identity';
 import type { UserRole } from '@/lib/role';
+import { SUPABASE_COOKIE_OPTIONS } from './cookie-options';
 
 /**
  * Cookie-backed Supabase client for Server Components, Server Actions and
@@ -15,6 +16,7 @@ export async function createSupabaseAuthClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      cookieOptions: SUPABASE_COOKIE_OPTIONS,
       cookies: {
         getAll() {
           return store.getAll();

@@ -1,4 +1,4 @@
-// Mirrors supabase/migrations/001_schema.sql.
+// Mirrors supabase/migrations/001_schema.sql and 002_security_hardening.sql.
 export interface Database {
   public: {
     Tables: {
@@ -94,9 +94,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      // Added by 002_security_hardening.sql. Service role only.
+      security_events: {
+        Row: {
+          id: number;
+          occurred_at: string;
+          event: string;
+          severity: 'info' | 'warn' | 'alert';
+          user_id: string | null;
+          ip: string | null;
+          details: Record<string, unknown>;
+        };
+        Insert: {
+          event: string;
+          severity: 'info' | 'warn' | 'alert';
+          user_id?: string | null;
+          ip?: string | null;
+          details?: Record<string, unknown>;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      login_lockout_seconds: {
+        Args: { p_email: string; p_ip: string | null };
+        Returns: number;
+      };
+      record_login_attempt: {
+        Args: { p_email: string; p_ip: string | null; p_succeeded: boolean };
+        Returns: undefined;
+      };
+    };
   };
 }
 

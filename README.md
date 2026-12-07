@@ -40,10 +40,22 @@ A tutoring dashboard where students and professors sign in and message each othe
 | `src/app/login` | Sign-in page |
 | `src/app/messages` | Chat UI and its server actions |
 | `src/app/account` | Account settings |
-| `src/app/api/messages/upload` | Attachment upload endpoint |
+| `src/app/api/messages/upload` | Attachment upload endpoint (checks file signatures) |
+| `src/app/api/messages/attachments/[id]` | Issues short-lived download links to conversation members |
+| `src/lib/security` | Redirect and input validation, login lockout, security logging |
 | `src/lib/supabase` | Supabase clients, auth helpers, messaging queries |
 | `src/lib/auth` | Signed-in identity and client-side auth context |
 | `src/proxy.ts` | Route protection (signed-out users are sent to `/login`) |
 | `supabase/migrations` | Database schema and security policies |
 
-See [docs/diagrams/auth-and-messaging.md](docs/diagrams/auth-and-messaging.md) for how authentication and messaging fit together.
+## Security
+
+The app was hardened after an external ethical hack (December 2026). In short:
+
+- Every page and API route requires sign-in (`src/proxy.ts`), and the database enforces the same rules with Row Level Security.
+- Realtime channels are private: only the two people in a conversation can receive its messages and typing events.
+- Sign-in locks an account for 15 minutes after 5 failed attempts. Security events are logged to the server logs and to the `security_events` table.
+- Uploads are checked by their real file signature. Download links are issued per request and expire after one minute.
+- A Content Security Policy and other security headers are sent on every response.
+
+Database changes live in `supabase/migrations` and must be run in order. `npm audit` runs on every push (`.github/workflows/security.yml`).

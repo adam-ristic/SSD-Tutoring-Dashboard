@@ -107,7 +107,8 @@ export default function AccountContent() {
                 type="password"
                 name="new_password"
                 autoComplete="new-password"
-                minLength={8}
+                minLength={12}
+                maxLength={72}
                 required
                 className={inputClasses}
               />
@@ -117,7 +118,8 @@ export default function AccountContent() {
                 type="password"
                 name="confirm_password"
                 autoComplete="new-password"
-                minLength={8}
+                minLength={12}
+                maxLength={72}
                 required
                 className={inputClasses}
               />

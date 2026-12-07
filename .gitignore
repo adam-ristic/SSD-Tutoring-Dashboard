@@ -43,3 +43,6 @@ next-env.d.ts
 
 # project docs (kept locally only)
 /docs/
+
+# local developer tool settings (may contain usernames and paths)
+/.claude/

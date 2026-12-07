@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { getSupabaseAuthBrowserClient } from '@/lib/supabase/auth-browser';
+import { PRIVATE_CHANNEL, authorizeRealtime } from '@/lib/supabase/realtime';
 import { useRequiredAuth } from '@/lib/auth/AuthProvider';
 import { getTotalUnreadCountAction, getSenderNameAction } from '@/app/messages/actions';
 
@@ -80,7 +81,7 @@ export function MessagesUnreadProvider({ children }: { children: React.ReactNode
 
     // New incoming messages → update badge + maybe show toast
     const msgChannel = sb
-      .channel(`unread-badge-messages-${userId}`)
+      .channel(`unread-badge-messages-${userId}`, PRIVATE_CHANNEL)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages' },
@@ -111,12 +112,11 @@ export function MessagesUnreadProvider({ children }: { children: React.ReactNode
             setTimeout(() => dismissToast(toastId), 5000);
           }
         }
-      )
-      .subscribe();
+      );
 
     // Read receipts → decrement badge
     const readsChannel = sb
-      .channel(`unread-badge-reads-${userId}`)
+      .channel(`unread-badge-reads-${userId}`, PRIVATE_CHANNEL)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'message_reads' },
@@ -126,22 +126,21 @@ export function MessagesUnreadProvider({ children }: { children: React.ReactNode
             getTotalUnreadCountAction().then(setTotalUnread);
           }
         }
-      )
-      .subscribe();
+      );
 
     channelsRef.current = [msgChannel, readsChannel];
+    let cancelled = false;
+    authorizeRealtime(sb).then(() => {
+      if (!cancelled) [msgChannel, readsChannel].forEach((ch) => ch.subscribe());
+    });
 
     return () => {
+      cancelled = true;
       channelsRef.current.forEach((ch) => sb.removeChannel(ch));
       channelsRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
-
-  // Dismiss all toasts when navigating to the messages page
-  useEffect(() => {
-    if (onMessagesPage) setToasts([]);
-  }, [onMessagesPage]);
 
   return (
     <MessagesUnreadContext.Provider value={{ totalUnread, setTotalUnread }}>

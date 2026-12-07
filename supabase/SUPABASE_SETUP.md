@@ -50,6 +50,29 @@ The script is safe to run again.
 
 ---
 
+## Step 3b — Apply the security hardening
+
+Run [`migrations/002_security_hardening.sql`](migrations/002_security_hardening.sql) in the SQL Editor the same way, **after** `001_schema.sql` and **before** deploying the app version that needs it. It adds:
+
+| Change | Why |
+|--------|-----|
+| "require active session" policies | A token copied before logout stops working at once |
+| Realtime authorization policies | Only conversation members can join its live channel |
+| Column grants on `profiles` | Signed-in users can no longer read other users' emails |
+| Message CHECK constraints | 4000-character limit; attachments must be this conversation's storage files |
+| `login_attempts` + functions | 15-minute lockout after 5 failed sign-ins |
+| `security_events` | Server-side security log |
+
+Then change these dashboard settings:
+
+1. **Realtime → Settings → "Allow public access": off.** Do this after the hardened app is deployed, because the old version used public channels.
+2. **Authentication → Rate Limits:** set *sign-ups and sign-ins* to 10 per 5 minutes per IP. This protects the Auth API when it is called directly, bypassing the app's lockout.
+3. **Authentication → Sessions / JWT settings:** set the access token (JWT) expiry to **900** seconds.
+4. **Authentication → Providers → Email:** minimum password length **12**, and require lowercase, uppercase, digits and symbols.
+5. **Authentication → Sign In / Providers:** turn off **Allow new users to sign up**. Accounts are created by an administrator.
+
+---
+
 ## Step 4 — Enable email sign-in
 
 Click **Authentication** → **Sign In / Providers** and make sure **Email** is enabled.
@@ -101,5 +124,6 @@ Use `"professor"` for professors. Accounts without a role cannot sign in to the 
 - [ ] Supabase project created
 - [ ] `.env.local` filled in with all three values
 - [ ] `001_schema.sql` ran successfully
+- [ ] `002_security_hardening.sql` ran successfully, and the dashboard settings in Step 3b are changed
 - [ ] Email sign-in enabled
 - [ ] `npm run seed:auth` created the test accounts
