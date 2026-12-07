@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "seed:auth": "node --env-file=.env.local scripts/seed-auth-users.mjs",
-    "test:security": "node --experimental-strip-types --no-warnings --test \"tests/security/*.test.ts\""
+    "test:security": "node --experimental-strip-types --no-warnings --test \"tests/security/*.test.ts\"",
+    "test:staging:db": "node --env-file=.env.local tests/staging/db-attacks.mjs",
+    "test:staging:e2e": "node --env-file=.env.local tests/staging/app-e2e.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -31,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.5.1",
+    "playwright-core": "^1.65.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

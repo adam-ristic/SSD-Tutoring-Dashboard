@@ -41,7 +41,9 @@ function buildCsp(nonce: string): string {
     `base-uri 'self'`,
     `form-action 'self'`,
     `frame-ancestors 'none'`,
-    ...(isDev ? [] : ['upgrade-insecure-requests']),
+    // Only when the backend is HTTPS too (always in production); a local
+    // staging stack on http://127.0.0.1 would otherwise be blocked.
+    ...(!isDev && sb.https.startsWith('https:') ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
 }
 
