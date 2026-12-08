@@ -10,7 +10,8 @@
     "seed:auth": "node --env-file=.env.local scripts/seed-auth-users.mjs",
     "test:security": "node --experimental-strip-types --no-warnings --test \"tests/security/*.test.ts\"",
     "test:staging:db": "node --env-file=.env.local tests/staging/db-attacks.mjs",
-    "test:staging:e2e": "node --env-file=.env.local tests/staging/app-e2e.mjs"
+    "test:staging:e2e": "node --env-file=.env.local tests/staging/app-e2e.mjs",
+    "test:live": "node tests/live/live-retest.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
