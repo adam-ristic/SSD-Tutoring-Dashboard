@@ -1,5 +1,6 @@
 import { createBrowserClient } from '@supabase/ssr';
 import type { Database } from './types';
+import { SUPABASE_COOKIE_OPTIONS } from './cookie-options';
 
 let _client: ReturnType<typeof createBrowserClient<Database>> | null = null;
 
@@ -13,7 +14,7 @@ export function getSupabaseAuthBrowserClient() {
   _client = createBrowserClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { realtime: { params: { eventsPerSecond: 10 } } }
+    { cookieOptions: SUPABASE_COOKIE_OPTIONS, realtime: { params: { eventsPerSecond: 10 } } }
   );
   return _client;
 }

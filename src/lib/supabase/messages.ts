@@ -5,6 +5,7 @@
  */
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import type { MessageRow, ConversationRow, ProfileRow } from '@/lib/supabase/types';
+import { isUuid } from '@/lib/security/validate';
 
 export type { MessageRow, ConversationRow, ProfileRow };
 
@@ -12,6 +13,16 @@ function db() {
   const sb = getSupabaseServiceClient();
   if (!sb) throw new Error('Supabase is not configured');
   return sb;
+}
+
+/**
+ * Guards the few queries that build a PostgREST filter string (`.or(...)`).
+ * Values there are not parameterised, so only a strict UUID may be inserted
+ * (SCA-11). Every other query uses .eq()/.in(), which escape their values.
+ */
+function assertUuid(value: string, name: string): string {
+  if (!isUuid(value)) throw new Error(`Invalid ${name}`);
+  return value;
 }
 
 /** Conversations store each pair once, with the smaller UUID in user_a. */
@@ -31,12 +42,14 @@ export async function listOtherProfiles(userId: string): Promise<ProfileRow[]> {
 }
 
 export async function getProfile(userId: string): Promise<ProfileRow | null> {
+  if (!isUuid(userId)) return null;
   const { data, error } = await db().from('profiles').select('*').eq('id', userId).maybeSingle();
   if (error) throw new Error(`getProfile: ${error.message}`);
   return data;
 }
 
 export async function listConversationsForUser(userId: string): Promise<ConversationRow[]> {
+  assertUuid(userId, 'user id');
   const { data, error } = await db()
     .from('conversations')
     .select('*')
@@ -46,6 +59,7 @@ export async function listConversationsForUser(userId: string): Promise<Conversa
 }
 
 export async function isParticipant(conversationId: string, userId: string): Promise<boolean> {
+  if (!isUuid(conversationId) || !isUuid(userId)) return false;
   const { data, error } = await db()
     .from('conversations')
     .select('id')
@@ -170,6 +184,7 @@ export async function upsertPresence(userId: string): Promise<void> {
 }
 
 export async function getPresence(userIds: string[]): Promise<Record<string, string>> {
+  userIds = userIds.filter(isUuid).slice(0, 500);
   if (userIds.length === 0) return {};
   const { data } = await db()
     .from('user_presence')

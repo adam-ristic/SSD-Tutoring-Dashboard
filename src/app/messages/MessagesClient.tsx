@@ -25,9 +25,10 @@ import {
   getTotalUnreadCountAction,
   upsertUserPresenceAction,
   getUserPresenceAction,
+  sendMessageAction,
 } from './actions';
+import { MAX_MESSAGE_LENGTH } from '@/lib/security/validate';
 import { useRealtimeMessages } from '@/hooks/useRealtimeMessages';
-import { getSupabaseAuthBrowserClient } from '@/lib/supabase/auth-browser';
 import LinkifiedText from '@/components/messages/LinkifiedText';
 import { useMessagesUnread } from '@/context/MessagesUnreadContext';
 import { useRequiredAuth } from '@/lib/auth/AuthProvider';
@@ -61,7 +62,9 @@ function rowToMessage(row: MessageRow): ChatMessage {
       ? {
           title: row.attachment_name ?? 'File',
           subtitle: mimeLabel(row.attachment_mime ?? ''),
-          url: row.attachment_url,
+          // Never the stored value: a server route checks membership and
+          // redirects to a link that expires after one minute.
+          url: `/api/messages/attachments/${row.id}`,
           mime: row.attachment_mime ?? '',
         }
       : undefined,
@@ -162,6 +165,7 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingAttachment, setPendingAttachment] = useState<PendingAttachment | null>(null);
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -398,6 +402,7 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
     if (sending) return;
 
     setSending(true);
+    setSendError(null);
 
     // Optimistic message
     const tempId = `temp-${Date.now()}`;
@@ -413,7 +418,7 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
         ? {
             title: pendingAttachment.result.name,
             subtitle: mimeLabel(pendingAttachment.result.mime),
-            url: pendingAttachment.result.url,
+            url: pendingAttachment.previewUrl ?? '#',
             mime: pendingAttachment.result.mime,
           }
         : undefined,
@@ -435,29 +440,22 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
     ));
 
     try {
-      const sb = getSupabaseAuthBrowserClient();
-      const { error } = await sb.from('messages').insert({
-        conversation_id: conversationId,
-        sender_id: currentUserId,
+      // Sent through a server action so the server validates it first.
+      const result = await sendMessageAction({
+        conversationId,
         body: text,
-        attachment_url: pendingAttachment?.result?.url ?? null,
-        attachment_name: pendingAttachment?.result?.name ?? null,
-        attachment_mime: pendingAttachment?.result?.mime ?? null,
+        attachment: pendingAttachment?.result ?? null,
       });
-
-      if (error) {
-        console.error('[send] Supabase insert error:', error.message, error.code, error.details);
-        throw error;
-      }
+      if (!result.success) throw new Error(result.error);
 
       setMessages((prev) =>
         prev.map((m) => (m.id === tempId ? { ...m, status: 'delivered' } : m))
       );
     } catch (err) {
-      console.error('[send] caught error:', err);
-      setMessages((prev) =>
-        prev.map((m) => (m.id === tempId ? { ...m, status: 'sent' } : m))
-      );
+      // Take the optimistic message back out and give the text back.
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setInputText(text);
+      setSendError(err instanceof Error ? err.message : 'Message could not be sent');
     } finally {
       setSending(false);
       setTyping(false);
@@ -496,12 +494,12 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
         body: formData,
       });
 
-      const body = await res.json() as { url?: string; name?: string; mime?: string; error?: string };
+      const body = await res.json() as { path?: string; name?: string; mime?: string; error?: string };
 
       if (!res.ok) throw new Error(body.error ?? 'Upload failed');
 
       setPendingAttachment((prev) =>
-        prev ? { ...prev, uploading: false, result: { url: body.url!, name: body.name!, mime: body.mime! } } : null
+        prev ? { ...prev, uploading: false, result: { path: body.path!, name: body.name!, mime: body.mime! } } : null
       );
     } catch (err) {
       setPendingAttachment((prev) =>
@@ -874,6 +872,10 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
 
             {/* Input bar */}
             <div className="px-6 py-4 shrink-0 space-y-2">
+              {sendError && (
+                <p role="alert" className="px-3 text-xs text-red-600">{sendError}</p>
+              )}
+
               {/* Pending attachment preview */}
               {pendingAttachment && (
                 <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-secondary/10 border border-secondary/20">
@@ -911,7 +913,7 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                  accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xlsx,.txt"
                   className="hidden"
                   onChange={handleFileSelect}
                 />
@@ -925,6 +927,7 @@ export default function MessagesClient({ initialContactId = null }: MessagesClie
                   type="text"
                   placeholder="Start typing..."
                   value={inputText}
+                  maxLength={MAX_MESSAGE_LENGTH}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   // Added border-none, focus:outline-none, and focus:ring-0 here:

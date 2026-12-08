@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSupabaseAuthBrowserClient } from '@/lib/supabase/auth-browser';
+import { PRIVATE_CHANNEL as PRIVATE, authorizeRealtime } from '@/lib/supabase/realtime';
 import type { MessageRow } from '@/lib/supabase/types';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
@@ -58,11 +59,7 @@ export function useRealtimeMessages({
       channelRef.current = null;
     }
 
-    recvTypingTimersRef.current.forEach((t) => clearTimeout(t));
-    recvTypingTimersRef.current.clear();
-    setTypingUserIds(new Set());
-
-    const channel = sb.channel(`conversation:${conversationId}`);
+    const channel = sb.channel(`conversation:${conversationId}`, PRIVATE);
 
     channel.on(
       'postgres_changes',
@@ -103,10 +100,14 @@ export function useRealtimeMessages({
       }
     );
 
-    channel.subscribe();
+    let cancelled = false;
+    authorizeRealtime(sb).then(() => {
+      if (!cancelled) channel.subscribe();
+    });
     channelRef.current = channel;
 
     return () => {
+      cancelled = true;
       channelRef.current?.send({
         type: 'broadcast', event: 'typing',
         payload: { user_id: currentUserId, typing: false },
@@ -134,7 +135,7 @@ export function useRealtimeMessages({
     );
 
     for (const watchId of toWatch) {
-      const ch = sb.channel(`watch:${watchId}`);
+      const ch = sb.channel(`watch:${watchId}`, PRIVATE);
       ch.on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${watchId}` },
@@ -146,11 +147,16 @@ export function useRealtimeMessages({
           }
         }
       );
-      ch.subscribe();
       watchChannelsRef.current.push(ch);
     }
+    let cancelled = false;
+    const toSubscribe = [...watchChannelsRef.current];
+    authorizeRealtime(sb).then(() => {
+      if (!cancelled) toSubscribe.forEach((ch) => ch.subscribe());
+    });
 
     return () => {
+      cancelled = true;
       watchChannelsRef.current.forEach((ch) => sb.removeChannel(ch));
       watchChannelsRef.current = [];
     };
@@ -167,7 +173,7 @@ export function useRealtimeMessages({
     }
 
     const onlineChannel = sb.channel('online-users', {
-      config: { presence: { key: currentUserId } },
+      config: { private: true, presence: { key: currentUserId } },
     });
 
     const syncOnline = () => {
@@ -188,16 +194,21 @@ export function useRealtimeMessages({
       }
     });
 
-    onlineChannel.subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        onlineChannel.track({ user_id: currentUserId, online: true, last_seen_at: new Date().toISOString() });
-        syncOnline();
-      }
+    let cancelled = false;
+    authorizeRealtime(sb).then(() => {
+      if (cancelled) return;
+      onlineChannel.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          onlineChannel.track({ user_id: currentUserId, online: true, last_seen_at: new Date().toISOString() });
+          syncOnline();
+        }
+      });
     });
 
     onlineChannelRef.current = onlineChannel;
 
     return () => {
+      cancelled = true;
       sb.removeChannel(onlineChannel);
       onlineChannelRef.current = null;
     };
